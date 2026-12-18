@@ -1,0 +1,315 @@
+<?php
+
+namespace App\MikelMedia\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\MikelMedia\Models\Approval;
+use App\MikelMedia\Models\PaymentPlan;
+use App\MikelMedia\Models\PaymentPlanInstallment;
+use App\MikelMedia\Models\SplitBill;
+use App\MikelMedia\Services\AiProposalEngineService;
+use App\MikelMedia\Services\ApprovalWorkflowService;
+use App\MikelMedia\Services\PaymentPlanService;
+use App\MikelMedia\Services\RetainerMonitorService;
+use App\MikelMedia\Services\SplitBillingService;
+use App\Models\Company;
+use App\Models\CompanyToken;
+use App\Models\Invoice;
+use DomainException;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class MikelApiController extends Controller
+{
+    public function __construct(
+        private readonly AiProposalEngineService $proposalEngine,
+        private readonly ApprovalWorkflowService $approvalWorkflow,
+        private readonly PaymentPlanService $paymentPlans,
+        private readonly SplitBillingService $splitBilling,
+        private readonly RetainerMonitorService $retainers,
+    ) {
+    }
+
+    public function catalog(Request $request): JsonResponse
+    {
+        [$company] = $this->resolveCompanyContext($request);
+        if (!$company) {
+            return response()->json(['error' => 'Unauthorized or no company configured.'], 401);
+        }
+
+        return response()->json([
+            'company' => $company->present()->name(),
+            'mcp_enabled' => (bool) config('mcp.enabled', env('MCP_ENABLED', false)),
+            'mcp_url' => url('/api/v1/mcp'),
+            'services' => $this->proposalEngine->loadCatalog($company),
+        ]);
+    }
+
+    public function proposalFromNotes(Request $request): JsonResponse
+    {
+        [$company, $userId] = $this->resolveCompanyContext($request, allowWebhookSecret: true);
+        if (!$company) {
+            return response()->json(['error' => 'Unauthorized: provide X-API-TOKEN or X-MIKEL-WEBHOOK-SECRET.'], 401);
+        }
+
+        $payload = $request->all();
+        $brief = $this->proposalEngine->normalizeIncomingPayload($payload);
+        if (trim($brief['meeting_notes']) === '') {
+            return response()->json(['error' => 'meeting_notes (or TwentyCRM record.bodyV2.markdown) is required.'], 422);
+        }
+
+        $result = $this->proposalEngine->generateProposalFromNotes($company, $userId, $payload);
+
+        return response()->json([
+            'status' => 'pending_approval',
+            'quote_id' => $result['quote']->id,
+            'quote_hashed_id' => $result['quote']->hashed_id,
+            'quote_number' => $result['quote']->number,
+            'amount' => $result['quote']->amount,
+            'client' => $result['quote']->client?->name,
+            'approval_id' => $result['approval']->id,
+            'review_url' => url('/mikel?tab=approvals'),
+            'analysis' => $result['analysis'],
+        ], 201);
+    }
+
+    public function listApprovals(Request $request): JsonResponse
+    {
+        [$company] = $this->resolveCompanyContext($request);
+        if (!$company) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
+
+        $items = Approval::where('company_id', $company->id)
+            ->orderByDesc('created_at')
+            ->get()
+            ->map(function (Approval $a) {
+                $entity = $a->resolveEntity();
+                return [
+                    'id' => $a->id,
+                    'status' => $a->status,
+                    'source' => $a->source,
+                    'approvable_type' => $a->approvable_type,
+                    'approvable_id' => $a->approvable_id,
+                    'entity_number' => $entity?->number,
+                    'entity_amount' => $entity?->amount,
+                    'client_name' => $entity?->client?->name,
+                    'ai_rationale' => $a->ai_rationale,
+                    'reviewed_at' => $a->reviewed_at?->toIso8601String(),
+                    'created_at' => $a->created_at?->toIso8601String(),
+                ];
+            });
+
+        return response()->json(['data' => $items]);
+    }
+
+    public function approve(Request $request, Approval $approval): JsonResponse
+    {
+        [$company, $userId] = $this->resolveCompanyContext($request);
+        if (!$company || $approval->company_id !== $company->id) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
+
+        try {
+            $updated = $this->approvalWorkflow->approve(
+                $approval,
+                $userId,
+                $request->input('review_notes'),
+                (bool) $request->boolean('mark_sent', false)
+            );
+            return response()->json(['data' => $updated]);
+        } catch (DomainException $e) {
+            return response()->json(['error' => $e->getMessage()], 422);
+        }
+    }
+
+    public function reject(Request $request, Approval $approval): JsonResponse
+    {
+        [$company, $userId] = $this->resolveCompanyContext($request);
+        if (!$company || $approval->company_id !== $company->id) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
+
+        $updated = $this->approvalWorkflow->reject($approval, $userId, $request->input('reason'));
+        return response()->json(['data' => $updated]);
+    }
+
+    public function listPaymentPlans(Request $request): JsonResponse
+    {
+        [$company] = $this->resolveCompanyContext($request);
+        if (!$company) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
+
+        $plans = PaymentPlan::with('installments')
+            ->where('company_id', $company->id)
+            ->orderByDesc('created_at')
+            ->get();
+
+        return response()->json(['data' => $plans]);
+    }
+
+    public function createPaymentPlan(Request $request): JsonResponse
+    {
+        [$company] = $this->resolveCompanyContext($request);
+        if (!$company) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
+
+        $validated = $request->validate([
+            'invoice_id' => ['required', 'integer'],
+            'template' => ['nullable', 'string', 'in:50_50,30_40_30,monthly_3,monthly_6,custom'],
+            'start_date' => ['nullable', 'date'],
+            'name' => ['nullable', 'string', 'max:255'],
+            'installments' => ['nullable', 'array'],
+        ]);
+
+        $invoice = Invoice::withoutGlobalScopes()
+            ->where('company_id', $company->id)
+            ->findOrFail($validated['invoice_id']);
+
+        try {
+            $plan = $this->paymentPlans->createForInvoice(
+                $invoice,
+                $validated['template'] ?? '50_50',
+                $validated['start_date'] ?? null,
+                $validated['installments'] ?? null,
+                $validated['name'] ?? null
+            );
+            return response()->json(['data' => $plan], 201);
+        } catch (DomainException $e) {
+            return response()->json(['error' => $e->getMessage()], 422);
+        }
+    }
+
+    public function markInstallmentPaid(Request $request, PaymentPlanInstallment $installment): JsonResponse
+    {
+        [$company] = $this->resolveCompanyContext($request);
+        if (!$company || $installment->plan->company_id !== $company->id) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
+
+        $plan = $this->paymentPlans->markInstallmentPaid($installment);
+        return response()->json(['data' => $plan]);
+    }
+
+    public function listSplitBills(Request $request): JsonResponse
+    {
+        [$company] = $this->resolveCompanyContext($request);
+        if (!$company) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
+
+        $splits = SplitBill::with(['allocations.client', 'allocations.childInvoice'])
+            ->where('company_id', $company->id)
+            ->orderByDesc('created_at')
+            ->get()
+            ->map(fn (SplitBill $sb) => [
+                'split_bill' => $sb,
+                'summary' => $this->splitBilling->computeSummary($sb),
+            ]);
+
+        return response()->json(['data' => $splits]);
+    }
+
+    public function createSplitBill(Request $request): JsonResponse
+    {
+        [$company, $userId] = $this->resolveCompanyContext($request);
+        if (!$company) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
+
+        $validated = $request->validate([
+            'invoice_id' => ['required', 'integer'],
+            'split_mode' => ['required', 'string', 'in:percentage,fixed'],
+            'title' => ['nullable', 'string', 'max:255'],
+            'generate_invoices' => ['nullable', 'boolean'],
+            'allocations' => ['required', 'array', 'min:2'],
+            'allocations.*.client_id' => ['required', 'integer'],
+            'allocations.*.percentage' => ['nullable', 'numeric', 'min:0.01', 'max:99.99'],
+            'allocations.*.amount' => ['nullable', 'numeric', 'min:0.01'],
+        ]);
+
+        $invoice = Invoice::withoutGlobalScopes()
+            ->where('company_id', $company->id)
+            ->findOrFail($validated['invoice_id']);
+
+        try {
+            $split = $this->splitBilling->createSplitBill(
+                $invoice,
+                $userId,
+                $validated['split_mode'],
+                $validated['allocations'],
+                $validated['title'] ?? null,
+                (bool) ($validated['generate_invoices'] ?? true)
+            );
+            return response()->json([
+                'data' => $split,
+                'summary' => $this->splitBilling->computeSummary($split),
+            ], 201);
+        } catch (DomainException $e) {
+            return response()->json(['error' => $e->getMessage()], 422);
+        }
+    }
+
+    public function listRetainers(Request $request): JsonResponse
+    {
+        [$company] = $this->resolveCompanyContext($request);
+        if (!$company) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
+
+        return response()->json(['data' => $this->retainers->getClientRetainerStatus($company->id)]);
+    }
+
+    public function upsertRetainer(Request $request): JsonResponse
+    {
+        [$company] = $this->resolveCompanyContext($request);
+        if (!$company) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
+
+        $validated = $request->validate([
+            'client_id' => ['required', 'integer'],
+            'min_balance' => ['required', 'numeric', 'min:0'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        $alert = $this->retainers->upsertAlert(
+            $company->id,
+            (int) $validated['client_id'],
+            (float) $validated['min_balance'],
+            (bool) ($validated['is_active'] ?? true)
+        );
+
+        return response()->json(['data' => $alert]);
+    }
+
+    /**
+     * Resolve Invoice Ninja Company & User via X-API-TOKEN, Bearer token, or TwentyCRM webhook secret.
+     *
+     * @return array{0:?Company, 1:int}
+     */
+    private function resolveCompanyContext(Request $request, bool $allowWebhookSecret = false): array
+    {
+        $rawToken = $request->header('X-API-TOKEN') ?: $request->bearerToken();
+        if ($rawToken) {
+            $companyToken = CompanyToken::where('token', $rawToken)->first();
+            if ($companyToken && $companyToken->company) {
+                return [$companyToken->company, (int) $companyToken->user_id];
+            }
+        }
+
+        if ($allowWebhookSecret) {
+            $expected = (string) config('mikel_media.webhook_secret', '');
+            $provided = (string) ($request->header('X-MIKEL-WEBHOOK-SECRET') ?: $request->query('webhook_secret', ''));
+            if ($expected !== '' && hash_equals($expected, $provided)) {
+                $company = Company::withoutGlobalScopes()->first();
+                $userId = (int) ($company?->owner()?->id ?? 1);
+                return [$company, $userId];
+            }
+        }
+
+        return [null, 0];
+    }
+}

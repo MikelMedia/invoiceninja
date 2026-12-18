@@ -1,0 +1,45 @@
+services:
+  nginx:
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${APP_PORT:-8080}:80"
+    volumes: !override
+      - ninja_public:/var/www/app/public:ro
+      - ninja_public_storage:/var/www/app/public/storage:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+
+  app:
+    image: invoiceninja-local:prod
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: prod
+    environment:
+      CONTAINER_ROLE: app
+      AUTO_MIGRATE: "true"
+    volumes: !override
+      - ninja_storage:/var/www/app/storage
+      - ninja_public:/var/www/app/public
+      - ninja_public_storage:/var/www/app/public/storage
+
+  worker:
+    image: invoiceninja-local:prod
+    pull_policy: never
+    volumes: !override
+      - ninja_storage:/var/www/app/storage
+      - ninja_public_storage:/var/www/app/public/storage
+
+  scheduler:
+    image: invoiceninja-local:prod
+    pull_policy: never
+    volumes: !override
+      - ninja_storage:/var/www/app/storage
+      - ninja_public_storage:/var/www/app/public/storage
+
+  mailpit:
+    profiles:
+      - dev-mail
+
+volumes:
+  ninja_storage:
+  ninja_public:
+  ninja_public_storage:

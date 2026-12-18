@@ -5,6 +5,8 @@
     <!-- Version: {{ config('ninja.app_version') }} -->
   <meta charset="UTF-8">
   <title>{{ $white_label ? "" : config('ninja.app_name')  }}</title>
+  <link href="{{ asset('images/mikel-media/favicon.svg') }}" rel="icon" type="image/svg+xml">
+  <meta name="theme-color" content="#080F1D">
   <meta name="google-signin-client_id" content="{{ config('services.google.client_id') }}">
   <link rel="manifest" href="manifest.json?v={{ config('ninja.app_version') }}">
   <script src="{{ asset('js/pdf.min.js') }}"></script>
@@ -44,7 +46,7 @@
     };
   </script>
 </head>
-<body style="background-color:#888888;">
+<body style="background-color:#080F1D; margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
 
   @if(\App\Utils\Ninja::isHosted())
     <!-- Google Tag Manager (noscript) -->
@@ -54,72 +56,23 @@
   @endif
 
   <style>
-
-    /* fix for blurry fonts 
-    flt-glass-pane {
-        image-rendering: pixelated;
+    .mm-boot-splash {
+      position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+      background-color: #080F1D;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(125, 70, 140, 0.28), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(78, 191, 191, 0.18), transparent 45%),
+        linear-gradient(rgba(78, 191, 191, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(78, 191, 191, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
     }
-    */
-   
-    /* https://projects.lukehaas.me/css-loaders/ */
-    .loader,
-    .loader:before,
-    .loader:after {
-      border-radius: 50%;
-      width: 2.5em;
-      height: 2.5em;
-      -webkit-animation-fill-mode: both;
-      animation-fill-mode: both;
-      -webkit-animation: load7 1.8s infinite ease-in-out;
-      animation: load7 1.8s infinite ease-in-out;
-    }
-    .loader {
-      color: #ffffff;
-      font-size: 10px;
-      margin: 80px auto;
-      position: relative;
-      text-indent: -9999em;
-      -webkit-transform: translateZ(0);
-      -ms-transform: translateZ(0);
-      transform: translateZ(0);
-      -webkit-animation-delay: -0.40s;
-      animation-delay: -0.40s;
-    }
-    .loader:before,
-    .loader:after {
-      content: '';
-      position: absolute;
-      top: 0;
-    }
-    .loader:before {
-      left: -3.5em;
-      -webkit-animation-delay: -0.80s;
-      animation-delay: -0.80s;
-    }
-    .loader:after {
-      left: 3.5em;
-    }
-    @-webkit-keyframes load7 {
-      0%,
-      80%,
-      100% {
-        box-shadow: 0 2.5em 0 -1.3em;
-      }
-      40% {
-        box-shadow: 0 2.5em 0 0;
-      }
-    }
-    @keyframes load7 {
-      0%,
-      80%,
-      100% {
-        box-shadow: 0 2.5em 0 -1.3em;
-      }
-      40% {
-        box-shadow: 0 2.5em 0 0;
-      }
-    }
-
+    .mm-boot-splash::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #7D468C 0%, #4EBFBF 55%, #F2785C 100%); }
+    .mm-boot-logo { height: 68px; width: auto; filter: drop-shadow(0 0 18px rgba(78, 191, 191, 0.25)); }
+    .mm-boot-bar { width: 220px; height: 3px; background: rgba(78, 191, 191, 0.18); overflow: hidden; position: relative; }
+    .mm-boot-bar::after { content: ''; position: absolute; inset: 0; width: 45%; background: linear-gradient(90deg, #7D468C, #4EBFBF, #F2785C); animation: mmBootSlide 1.3s ease-in-out infinite; }
+    .mm-boot-label { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: #76DDDD; }
+    @keyframes mmBootSlide { 0% { transform: translateX(-100%); } 100% { transform: translateX(320%); } }
+    @media (prefers-reduced-motion: reduce) { .mm-boot-bar::after { animation: none; width: 100%; } }
   </style>
 
   <script>
@@ -191,9 +144,11 @@
 
   <script defer src="{{ $path }}?v={{ config('ninja.app_version') }}" type="application/javascript"></script>
 
-  <center style="padding-top: 150px" id="loader">
-    <div class="loader"></div>
-  </center>
+  <div class="mm-boot-splash" id="loader">
+    <img src="{{ asset('images/mikel-media/logo-dark.svg') }}" alt="Mikel Media" class="mm-boot-logo">
+    <div class="mm-boot-bar"></div>
+    <div class="mm-boot-label">MIKEL MEDIA // BILLING CORE</div>
+  </div>
 
 </body>
 </html>

@@ -1,0 +1,329 @@
+/* ==========================================================================
+   MIKEL MEDIA // CYBERPUNK BILLING THEME FOR INVOICE NINJA v5
+   Brand DNA:
+     Purple Primary : #7D468C  (glow #A864BA)
+     Cyber Teal     : #4EBFBF  (glow #76DDDD)
+     Signal Coral   : #F2785C  (hover #FF8F75)
+     Deep Void Navy : #080F1D / #0F1C2E / #16243A
+   ========================================================================== */
+
+:root {
+  --mm-void: #080f1d;
+  --mm-navy-deep: #0f1c2e;
+  --mm-navy-card: #142338;
+  --mm-navy-elevated: #1b2d47;
+  --mm-navy-brand: #233559;
+
+  --mm-purple: #7d468c;
+  --mm-purple-light: #a864ba;
+  --mm-purple-dark: #5d2f6b;
+
+  --mm-teal: #4ebfbf;
+  --mm-teal-bright: #76dddd;
+  --mm-teal-dark: #2a8f8f;
+
+  --mm-coral: #f2785c;
+  --mm-coral-bright: #ff8f75;
+
+  --mm-text: #f1f5f9;
+  --mm-text-muted: #9fb3cc;
+  --mm-text-dim: #6c84a3;
+
+  --mm-border: rgba(78, 191, 191, 0.22);
+  --mm-border-strong: rgba(78, 191, 191, 0.48);
+  --mm-border-purple: rgba(157, 98, 173, 0.42);
+  --mm-glow-teal: 0 0 22px rgba(78, 191, 191, 0.24);
+  --mm-glow-purple: 0 0 24px rgba(125, 70, 140, 0.32);
+
+  --primary-color: #7d468c;
+  --portal-primary: #7d468c;
+  --portal-page-background: #080f1d;
+  --portal-surface: rgba(15, 28, 46, 0.9);
+  --portal-navigation-background: #0b1526;
+  --portal-navigation-text: #cbd8ea;
+  --portal-navigation-hover: rgba(78, 191, 191, 0.1);
+  --portal-navigation-active-background: linear-gradient(90deg, rgba(125, 70, 140, 0.92), rgba(78, 191, 191, 0.24));
+  --portal-navigation-active-text: #ffffff;
+  --portal-table-header-background: #142338;
+  --portal-table-header-text: #76dddd;
+  --portal-button-text: #ffffff;
+  --portal-button-radius: 2px;
+  --portal-input-border: rgba(78, 191, 191, 0.3);
+
+  --mm-font-heading: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --mm-font-body: 'Source Sans 3', 'Source Sans Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mm-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+body.mm-cyberpunk {
+  background-color: var(--mm-void) !important;
+  color: var(--mm-text) !important;
+  font-family: var(--mm-font-body) !important;
+  min-height: 100vh;
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(125, 70, 140, 0.22), transparent 40%),
+    radial-gradient(circle at 88% 82%, rgba(78, 191, 191, 0.14), transparent 42%),
+    linear-gradient(rgba(78, 191, 191, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(78, 191, 191, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+  background-attachment: fixed;
+}
+
+body.mm-cyberpunk::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--mm-purple) 0%, var(--mm-teal) 55%, var(--mm-coral) 100%);
+  z-index: 9999;
+  pointer-events: none;
+}
+
+body.mm-cyberpunk h1,
+body.mm-cyberpunk h2,
+body.mm-cyberpunk h3,
+body.mm-cyberpunk h4 {
+  font-family: var(--mm-font-heading) !important;
+  letter-spacing: -0.02em;
+  color: var(--mm-text);
+}
+
+body.mm-cyberpunk .text-gray-900,
+body.mm-cyberpunk .text-gray-800 { color: var(--mm-text) !important; }
+body.mm-cyberpunk .text-gray-700,
+body.mm-cyberpunk .text-gray-600 { color: var(--mm-text-muted) !important; }
+body.mm-cyberpunk .text-gray-500,
+body.mm-cyberpunk .text-gray-400 { color: var(--mm-text-dim) !important; }
+body.mm-cyberpunk .bg-white { background-color: var(--mm-navy-card) !important; color: var(--mm-text); }
+body.mm-cyberpunk .bg-gray-50,
+body.mm-cyberpunk .bg-gray-100 { background-color: var(--mm-navy-deep) !important; }
+body.mm-cyberpunk .bg-gray-200 { background-color: var(--mm-navy-elevated) !important; }
+body.mm-cyberpunk .border-gray-100,
+body.mm-cyberpunk .border-gray-200,
+body.mm-cyberpunk .border-gray-300,
+body.mm-cyberpunk .divide-gray-200 > :not([hidden]) ~ :not([hidden]) { border-color: var(--mm-border) !important; }
+
+body.mm-cyberpunk .rounded,
+body.mm-cyberpunk .rounded-md,
+body.mm-cyberpunk .rounded-lg,
+body.mm-cyberpunk .rounded-xl { border-radius: 2px !important; }
+
+body.mm-cyberpunk [data-portal-target="shell"] { background-color: transparent !important; }
+body.mm-cyberpunk [data-portal-target="sidebar"] > div:first-child,
+body.mm-cyberpunk [data-portal-target="sidebar"],
+body.mm-cyberpunk [data-portal-target="navigation"] {
+  background-color: #0b1526 !important;
+  border-color: var(--mm-border) !important;
+}
+
+body.mm-cyberpunk [data-portal-target="navigation-link"] {
+  font-family: var(--mm-font-heading);
+  font-size: 0.84rem;
+  letter-spacing: 0.02em;
+  border-left: 3px solid transparent;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+body.mm-cyberpunk [data-portal-target="navigation-link"]:not([aria-current="page"]):hover {
+  background-color: rgba(78, 191, 191, 0.09) !important;
+  border-left-color: rgba(78, 191, 191, 0.55);
+  color: var(--mm-teal-bright) !important;
+}
+
+body.mm-cyberpunk [data-portal-target="navigation-link"][aria-current="page"] {
+  background: linear-gradient(90deg, rgba(125, 70, 140, 0.85) 0%, rgba(78, 191, 191, 0.16) 100%) !important;
+  border-left: 3px solid var(--mm-teal) !important;
+  color: #ffffff !important;
+}
+
+body.mm-cyberpunk [data-portal-target="navigation-link"] img {
+  filter: brightness(0) invert(0.88);
+  opacity: 0.85;
+}
+body.mm-cyberpunk [data-portal-target="navigation-link"][aria-current="page"] img {
+  filter: brightness(0) invert(1) drop-shadow(0 0 4px rgba(118, 221, 221, 0.7));
+  opacity: 1;
+}
+
+body.mm-cyberpunk [data-portal-target="header"] {
+  background: rgba(15, 28, 46, 0.82) !important;
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--mm-border) !important;
+}
+
+body.mm-cyberpunk [data-portal-target="footer"] {
+  background: rgba(11, 21, 38, 0.92) !important;
+  border-top: 1px solid var(--mm-border) !important;
+  color: var(--mm-text-muted) !important;
+}
+
+body.mm-cyberpunk thead th {
+  background-color: #101f36 !important;
+  color: var(--mm-teal-bright) !important;
+  font-family: var(--mm-font-mono) !important;
+  font-size: 0.72rem !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid var(--mm-border-strong) !important;
+}
+
+body.mm-cyberpunk tbody tr {
+  background-color: rgba(20, 35, 56, 0.72) !important;
+  border-bottom: 1px solid rgba(78, 191, 191, 0.12) !important;
+}
+body.mm-cyberpunk tbody tr:nth-child(even) { background-color: rgba(15, 28, 46, 0.88) !important; }
+body.mm-cyberpunk tbody tr:hover { background-color: rgba(78, 191, 191, 0.08) !important; }
+body.mm-cyberpunk td { color: var(--mm-text) !important; font-variant-numeric: tabular-nums; }
+
+body.mm-cyberpunk .input,
+body.mm-cyberpunk input[type="text"],
+body.mm-cyberpunk input[type="email"],
+body.mm-cyberpunk input[type="password"],
+body.mm-cyberpunk input[type="number"],
+body.mm-cyberpunk input[type="url"],
+body.mm-cyberpunk input[type="date"],
+body.mm-cyberpunk select,
+body.mm-cyberpunk textarea {
+  background-color: rgba(8, 15, 29, 0.85) !important;
+  border: 1px solid var(--mm-border) !important;
+  color: var(--mm-text) !important;
+  border-radius: 2px !important;
+}
+
+body.mm-cyberpunk .input:focus,
+body.mm-cyberpunk input:focus,
+body.mm-cyberpunk select:focus,
+body.mm-cyberpunk textarea:focus {
+  outline: none !important;
+  border-color: var(--mm-teal) !important;
+  box-shadow: 0 0 0 2px rgba(78, 191, 191, 0.2), var(--mm-glow-teal) !important;
+}
+
+body.mm-cyberpunk .input-label,
+body.mm-cyberpunk label {
+  color: var(--mm-text-muted) !important;
+  font-family: var(--mm-font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+body.mm-cyberpunk .button-primary,
+body.mm-cyberpunk .bg-blue-600.button,
+body.mm-cyberpunk button.bg-blue-600 {
+  background: linear-gradient(135deg, var(--mm-purple) 0%, #5b3170 65%, #376d7c 100%) !important;
+  border: 1px solid rgba(118, 221, 221, 0.55) !important;
+  color: #ffffff !important;
+  font-family: var(--mm-font-heading) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-radius: 2px !important;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  box-shadow: 0 6px 20px rgba(125, 70, 140, 0.35);
+}
+
+body.mm-cyberpunk .button-primary:hover:not(:disabled),
+body.mm-cyberpunk .bg-blue-600.button:hover:not(:disabled),
+body.mm-cyberpunk button.bg-blue-600:hover:not(:disabled) {
+  filter: brightness(1.12);
+  box-shadow: var(--mm-glow-teal), var(--mm-glow-purple);
+  transform: translateY(-1px);
+}
+
+body.mm-cyberpunk .button-secondary {
+  background-color: rgba(78, 191, 191, 0.1) !important;
+  border: 1px solid var(--mm-teal) !important;
+  color: var(--mm-teal-bright) !important;
+  font-family: var(--mm-font-heading);
+  border-radius: 2px !important;
+}
+
+body.mm-cyberpunk .button-danger {
+  background-color: rgba(242, 120, 92, 0.9) !important;
+  border: 1px solid var(--mm-coral-bright) !important;
+  color: #080f1d !important;
+  font-weight: 700;
+}
+
+body.mm-cyberpunk .button-link,
+body.mm-cyberpunk a.text-primary,
+body.mm-cyberpunk a.text-blue-600 { color: var(--mm-teal-bright) !important; }
+body.mm-cyberpunk .button-link:hover,
+body.mm-cyberpunk a.text-primary:hover,
+body.mm-cyberpunk a.text-blue-600:hover { color: var(--mm-coral-bright) !important; }
+
+body.mm-cyberpunk .alert-success {
+  background-color: rgba(78, 191, 191, 0.14) !important;
+  border: 1px solid var(--mm-teal) !important;
+  color: var(--mm-teal-bright) !important;
+}
+
+body.mm-cyberpunk .alert-failure {
+  background-color: rgba(242, 120, 92, 0.14) !important;
+  border: 1px solid var(--mm-coral) !important;
+  color: #ffd0c4 !important;
+}
+
+.mm-cyber-login-grid { min-height: 100vh; display: grid; grid-template-columns: 1fr; }
+@media (min-width: 1024px) { .mm-cyber-login-grid { grid-template-columns: 1.05fr 1fr; } }
+
+.mm-cyber-hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(125, 70, 140, 0.38), transparent 48%),
+    radial-gradient(circle at 80% 78%, rgba(78, 191, 191, 0.24), transparent 46%),
+    linear-gradient(155deg, #070d19 0%, #0f1c2e 55%, #16203a 100%);
+  border-right: 1px solid var(--mm-border-strong);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 3.5rem;
+}
+
+.mm-cyber-hero::before {
+  content: ''; position: absolute; width: 340px; height: 340px; right: -120px; top: 14%;
+  border: 2px solid rgba(78, 191, 191, 0.22); transform: rotate(45deg); pointer-events: none;
+}
+.mm-cyber-hero::after {
+  content: ''; position: absolute; width: 240px; height: 240px; right: -70px; top: calc(14% + 50px);
+  border: 1px solid rgba(242, 120, 92, 0.28); transform: rotate(45deg); pointer-events: none;
+}
+
+.mm-cyber-tag {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-family: var(--mm-font-mono); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--mm-teal-bright); padding: 0.35rem 0.75rem;
+  border: 1px solid var(--mm-border-strong); background: rgba(78, 191, 191, 0.08); width: fit-content;
+}
+
+.mm-cyber-tag-dot {
+  width: 7px; height: 7px; background: var(--mm-teal);
+  box-shadow: 0 0 10px var(--mm-teal); transform: rotate(45deg);
+}
+
+.mm-cyber-panel {
+  position: relative;
+  background: rgba(15, 28, 46, 0.84);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--mm-border-strong);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), var(--mm-glow-purple);
+  padding: 2.25rem;
+}
+
+.mm-cyber-panel::before {
+  content: ''; position: absolute; top: -1px; left: -1px; width: 28px; height: 28px;
+  border-top: 2px solid var(--mm-teal); border-left: 2px solid var(--mm-teal); pointer-events: none;
+}
+.mm-cyber-panel::after {
+  content: ''; position: absolute; bottom: -1px; right: -1px; width: 28px; height: 28px;
+  border-bottom: 2px solid var(--mm-coral); border-right: 2px solid var(--mm-coral); pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.mm-cyberpunk *, body.mm-cyberpunk *::before, body.mm-cyberpunk *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

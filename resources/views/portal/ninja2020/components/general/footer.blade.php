@@ -3,9 +3,8 @@
         @if(auth()->guard('contact')->user() && auth()->guard('contact')->user()->user->account->isPaid())
             <span class="text-xs md:text-sm text-gray-700">{{ ctrans('texts.footer_label', ['company' => auth()->guard('contact')->user()->client->getSetting('name'), 'year' => date('Y')]) }}</span>
         @else
-            <span href="https://invoiceninja.com" target="_blank" class="text-xs md:text-sm text-gray-700">
-                {{ ctrans('texts.copyright') }} &copy; {{ date('Y') }}
-                <a class="text-primary hover:underline" href="https://invoiceninja.com" target="_blank">Invoice Ninja</a>.
+            <span class="text-xs md:text-sm text-gray-700" style="font-family: var(--mm-font-mono);">
+                &copy; {{ date('Y') }} <strong style="color: var(--mm-teal-bright);">MIKEL MEDIA</strong> &mdash; BILLING PORTAL
             </span>
         @endif
 
@@ -21,9 +20,7 @@
     </section>
 
     @if(auth()->guard('contact')->user()->user && !auth()->guard('contact')->user()->user->account->isPaid())
-        <a href="https://invoiceninja.com" target="_blank">
-            <img class="h-8" src="{{ asset('images/invoiceninja-black-logo-2.png') }}" alt="Invoice Ninja Logo">
-        </a>
+        <img class="h-8 w-auto" src="{{ asset('images/mikel-media/logo-dark.svg') }}" alt="Mikel Media">
     @endif
 
     @if(strlen($client->getSetting('client_portal_privacy_policy')) > 1)

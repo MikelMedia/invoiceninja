@@ -117,6 +117,10 @@ class Kernel extends ConsoleKernel
         /* Sends recurring expenses*/
         $schedule->job(new RecurringExpensesCron())->dailyAt('00:10')->withoutOverlapping()->name('recurring-expense-job')->onOneServer();
 
+        /* Mikel Media Billing Extensions */
+        $schedule->command('mikel:sync-plans')->hourly()->withoutOverlapping()->onOneServer();
+        $schedule->command('mikel:check-retainers')->dailyAt('08:00')->withoutOverlapping()->onOneServer();
+
         /* Checks the status of the scheduler */
         $schedule->job(new SchedulerCheck())->dailyAt('01:10')->withoutOverlapping();
 

@@ -1,0 +1,39 @@
+# syntax=docker/dockerfile:1.7
+
+FROM php:8.4-fpm-bookworm
+
+COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        git \
+        unzip \
+        curl \
+        mariadb-client \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN install-php-extensions \
+        bcmath \
+        exif \
+        gd \
+        gmp \
+        intl \
+        opcache \
+        pcntl \
+        pdo_mysql \
+        redis \
+        soap \
+        zip
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+COPY php.ini /usr/local/etc/php/conf.d/99-invoiceninja.ini
+COPY opcache.ini /usr/local/etc/php/conf.d/99-opcache.ini
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
+
+ENV COMPOSER_ALLOW_SUPERUSER=1 \
+    COMPOSER_MEMORY_LIMIT=-1
+
+WORKDIR /var/www/app
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

@@ -79,6 +79,12 @@
         @else
             <link href="{{ str_replace("setup", "", Request::url())}}css/app.css" rel="stylesheet">
         @endif
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Poppins:wght@600;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="{{ asset('css/mikel-cyberpunk.css') }}">
+        <link href="{{ asset('images/mikel-media/favicon.svg') }}" rel="icon" type="image/svg+xml">
+        <meta name="theme-color" content="#080F1D">
 
         <link rel="canonical" href="{{ config('ninja.app_url') }}/{{ request()->path() }}"/>
 
@@ -92,7 +98,7 @@
         <link rel="stylesheet" type="text/css" href="{{ asset('vendor/cookieconsent@3/cookieconsent.min.css') }}" />
     </head>
 
-    <body class="antialiased {{ $custom_body_class ?? '' }}">
+    <body class="antialiased mm-cyberpunk {{ $custom_body_class ?? '' }}">
         @if(session()->has('message'))
             <div class="py-1 text-sm text-center text-white bg-primary disposable-alert">
                 {{ session('message') }}

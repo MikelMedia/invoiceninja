@@ -7,16 +7,23 @@
         @csrf
 
         <div class="grid grid-cols-12 px-6">
-            <div class="col-span-12 md:col-start-4 md:col-span-6 mt-4 md:mt-10">
-                <h1 class="text-center text-2xl font-semibold">Invoice Ninja Setup</h1>
-                <p class="text-sm text-center">{{ ctrans('texts.if_you_need_help') }}
-                    <a 
-                        target="_blank" 
-                        href="https://forum.invoiceninja.com" 
-                        class="button-link underline">
-                        {{ ctrans('texts.support_forum') }}
-                    </a>
-                </p>
+            <div class="col-span-12 md:col-start-3 md:col-span-8 lg:col-start-4 lg:col-span-6 mt-4 md:mt-10 mm-cyber-panel">
+                <div class="flex flex-col items-center mb-6 pb-5 border-b" style="border-color: var(--mm-border);">
+                    <img src="{{ asset('images/mikel-media/logo-dark.svg') }}" alt="Mikel Media" class="h-14 w-auto mb-3">
+                    <div class="mm-cyber-tag mb-2">
+                        <span class="mm-cyber-tag-dot"></span>
+                        <span>SYSTEM INITIALIZATION</span>
+                    </div>
+                    <h1 class="text-center text-2xl font-bold text-white">{{ config('ninja.app_name', 'Mikel Media Billing') }} Setup</h1>
+                    <p class="text-xs text-center mt-1" style="color: var(--mm-text-muted);">{{ ctrans('texts.if_you_need_help') }}
+                        <a
+                            target="_blank"
+                            href="https://forum.invoiceninja.com"
+                            class="button-link underline">
+                            {{ ctrans('texts.support_forum') }}
+                        </a>
+                    </p>
+                </div>
 
                 @if($errors->any())
                     <div class="alert alert-failure">

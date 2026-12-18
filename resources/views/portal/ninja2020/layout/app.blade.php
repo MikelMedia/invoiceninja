@@ -9,7 +9,7 @@
 
         <!-- Title -->
         @if(isset($company->account) && !$company->account->isPaid())
-            <title>@yield('meta_title', '') — Invoice Ninja</title>
+            <title>@yield('meta_title', '') — {{ config('ninja.app_name', 'Mikel Media Billing') }}</title>
         @elseif(auth()->guard('contact')->check())
             <title>@yield('meta_title', '') — {{ auth()->guard('contact')->user()->client->getSetting('name') }}</title>
         @elseif(isset($company) && !is_null($company))
@@ -43,10 +43,12 @@
         <!-- Styles -->
         @include('portal.ninja2020.components.primary-color')
         @vite('resources/sass/app.scss')
-
-        @if(auth()->guard('contact')->user() && !auth()->guard('contact')->user()->user->account->isPaid())
-            <link href="{{ asset('favicon.png') }}" rel="shortcut icon" type="image/png">
-        @endif
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Poppins:wght@600;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="{{ asset('css/mikel-cyberpunk.css') }}">
+        <link href="{{ asset('images/mikel-media/favicon.svg') }}" rel="icon" type="image/svg+xml">
+        <meta name="theme-color" content="#080F1D">
 
         <link rel="canonical" href="{{ config('ninja.site_url') }}/{{ request()->path() }}"/>
 
@@ -69,7 +71,7 @@
 
     </head>
 
-    <body data-portal="client" class="antialiased">
+    <body data-portal="client" class="antialiased mm-cyberpunk">
         @if(session()->has('message'))
             <div class="py-1 text-sm text-center text-white bg-primary disposable-alert">
                 {{ session('message') }}

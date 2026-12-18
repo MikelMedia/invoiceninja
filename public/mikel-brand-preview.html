@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mikel Media Billing — Cyberpunk Brand Preview</title>
+  <link rel="icon" href="images/mikel-media/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Poppins:wght@600;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/mikel-cyberpunk.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    .preview-switcher {
+      position: sticky; top: 3px; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 12px 24px;
+      background: rgba(8, 15, 29, 0.94);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--mm-border-strong);
+      flex-wrap: wrap;
+    }
+    .preview-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .preview-tab {
+      font-family: var(--mm-font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em;
+      padding: 8px 14px; background: rgba(20, 35, 56, 0.7); border: 1px solid var(--mm-border); color: var(--mm-text-muted); cursor: pointer;
+    }
+    .preview-tab.active {
+      background: linear-gradient(135deg, var(--mm-purple), #376d7c); border-color: var(--mm-teal); color: #fff; box-shadow: var(--mm-glow-teal);
+    }
+    .preview-section { display: none; }
+    .preview-section.active { display: block; }
+    .flex { display: flex; } .flex-col { flex-direction: column; } .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; } .justify-center { justify-content: center; }
+    .gap-4 { gap: 1rem; } .gap-6 { gap: 1.5rem; } .w-full { width: 100%; } .max-w-md { max-width: 28rem; }
+    .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; } .py-12 { padding-top: 3rem; padding-bottom: 3rem; }
+    .mt-4 { margin-top: 1rem; } .mt-6 { margin-top: 1.5rem; } .mt-10 { margin-top: 2.5rem; } .mb-6 { margin-bottom: 1.5rem; } .pb-5 { padding-bottom: 1.25rem; }
+    .text-xs { font-size: 0.75rem; } .text-sm { font-size: 0.875rem; } .text-2xl { font-size: 1.5rem; } .text-3xl { font-size: 1.95rem; }
+    .font-bold { font-weight: 700; } .font-extrabold { font-weight: 800; } .text-white { color: #ffffff; } .text-center { text-align: center; }
+    .input { width: 100%; padding: 10px 14px; margin-top: 6px; font-size: 14px; }
+    .button { padding: 12px 18px; width: 100%; cursor: pointer; font-size: 13px; }
+    .status-pill { display: inline-block; font-family: var(--mm-font-mono); font-size: 11px; padding: 3px 9px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .pill-paid { background: rgba(78,191,191,0.16); border: 1px solid var(--mm-teal); color: var(--mm-teal-bright); }
+    .pill-sent { background: rgba(125,70,140,0.28); border: 1px solid var(--mm-purple-light); color: #e2b8f0; }
+    .pill-due  { background: rgba(242,120,92,0.18); border: 1px solid var(--mm-coral); color: var(--mm-coral-bright); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .kpi-card { background: rgba(20, 35, 56, 0.86); border: 1px solid var(--mm-border); border-top: 2px solid var(--mm-teal); padding: 18px 20px; }
+    .kpi-card.purple { border-top-color: var(--mm-purple-light); }
+    .kpi-card.coral { border-top-color: var(--mm-coral); }
+    .kpi-label { font-family: var(--mm-font-mono); font-size: 11px; color: var(--mm-text-muted); letter-spacing: 0.1em; text-transform: uppercase; }
+    .kpi-val { font-family: var(--mm-font-heading); font-size: 26px; font-weight: 800; color: #fff; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body data-portal="client" class="mm-cyberpunk">
+  <div class="preview-switcher">
+    <div class="flex items-center gap-4">
+      <img src="images/mikel-media/logo-dark.svg" alt="Mikel Media" style="height: 30px;">
+      <span class="mm-cyber-tag"><span class="mm-cyber-tag-dot"></span>CYBERPUNK BRAND PREVIEW</span>
+    </div>
+    <div class="preview-tabs">
+      <button class="preview-tab active" onclick="showTab('login', this)">01 // Portal Login</button>
+      <button class="preview-tab" onclick="showTab('portal', this)">02 // Client Dashboard</button>
+      <button class="preview-tab" onclick="showTab('splash', this)">03 // Admin Boot</button>
+      <button class="preview-tab" onclick="showTab('invoice', this)">04 // Invoice PDF</button>
+    </div>
+  </div>
+
+  <section id="tab-login" class="preview-section active">
+    <div class="mm-cyber-login-grid" style="min-height: calc(100vh - 60px);">
+      <div class="mm-cyber-hero">
+        <div style="position:relative;z-index:2;">
+          <div class="mm-cyber-tag"><span class="mm-cyber-tag-dot"></span><span>MIKEL MEDIA // BILLING NODE</span></div>
+          <div class="mt-10"><img src="images/mikel-media/logo-dark.svg" alt="Mikel Media" style="height: 92px;"></div>
+        </div>
+        <div style="position:relative;z-index:2;max-width:440px;">
+          <h2 class="text-3xl font-extrabold text-white" style="line-height:1.2;">Facturación, propuestas y pagos en un solo terminal.</h2>
+          <p class="text-sm mt-4" style="color:var(--mm-text-muted);line-height:1.6;">Accede de forma segura a tus facturas activas, historial de pagos, cotizaciones y documentos de proyecto con Mikel Media.</p>
+          <div class="flex gap-6 mt-6 text-xs" style="font-family:var(--mm-font-mono);color:var(--mm-teal-bright);">
+            <span>● TLS ENCRYPTED</span><span>◆ INSTANT PDF</span><span>▸ CLIENT PORTAL</span>
+          </div>
+        </div>
+        <div style="position:relative;z-index:2;font-family:var(--mm-font-mono);font-size:12px;color:var(--mm-text-dim);">
+          SYS://MIKEL.MEDIA &nbsp;|&nbsp; &copy; 2026 MIKEL MEDIA
+        </div>
+      </div>
+
+      <div class="flex items-center justify-center px-6 py-12">
+        <div class="w-full max-w-md mm-cyber-panel">
+          <div class="flex flex-col items-center mb-6 pb-5" style="border-bottom: 1px solid var(--mm-border);">
+            <img src="images/mikel-media/logo-dark.svg" alt="Mikel Media" style="height: 54px;">
+            <span class="mt-4 text-xs" style="font-family:var(--mm-font-mono);letter-spacing:0.16em;color:var(--mm-teal-bright);">CLIENT PORTAL</span>
+          </div>
+          <h1 class="text-2xl font-bold text-center text-white">Iniciar Sesión</h1>
+          <form class="mt-6" onsubmit="event.preventDefault()">
+            <div class="flex flex-col">
+              <label class="input-label">Email Address</label>
+              <input class="input" type="email" value="cliente@empresa.com">
+            </div>
+            <div class="flex flex-col mt-4">
+              <div class="flex justify-between items-center">
+                <label class="input-label">Password</label>
+                <a href="#" class="text-xs button-link">¿Olvidaste tu clave?</a>
+              </div>
+              <input class="input" type="password" value="••••••••••••">
+            </div>
+            <div class="mt-6">
+              <button class="button button-primary">Acceder al Portal</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-portal" class="preview-section">
+    <div data-portal-target="shell" style="display:flex; min-height: calc(100vh - 60px);">
+      <aside data-portal-target="sidebar" style="width: 250px; display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div style="height:68px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--mm-border);">
+            <img src="images/mikel-media/logo-dark.svg" alt="Mikel Media" style="height:36px;">
+          </div>
+          <nav data-portal-target="navigation" style="padding:12px 0;display:flex;flex-direction:column;">
+            <a data-portal-target="navigation-link" aria-current="page" href="#" style="padding:14px 20px;text-decoration:none;">◆ Dashboard</a>
+            <a data-portal-target="navigation-link" href="#" style="padding:14px 20px;text-decoration:none;">▸ Facturas (Invoices)</a>
+            <a data-portal-target="navigation-link" href="#" style="padding:14px 20px;text-decoration:none;">▸ Cotizaciones (Quotes)</a>
+            <a data-portal-target="navigation-link" href="#" style="padding:14px 20px;text-decoration:none;">▸ Pagos (Payments)</a>
+            <a data-portal-target="navigation-link" href="#" style="padding:14px 20px;text-decoration:none;">▸ Documentos</a>
+          </nav>
+        </div>
+        <div style="padding:16px;border-top:1px solid var(--mm-border);display:flex;justify-content:center;">
+          <span class="mm-cyber-tag"><span class="mm-cyber-tag-dot"></span>MIKEL MEDIA</span>
+        </div>
+      </aside>
+
+      <div style="flex:1;display:flex;flex-direction:column;">
+        <header data-portal-target="header" style="height:68px;padding:0 28px;display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-family:var(--mm-font-heading);font-weight:700;font-size:18px;">Panel de Facturación</span>
+          <span style="font-family:var(--mm-font-mono);font-size:12px;color:var(--mm-teal-bright);">NODE: HOMELAB // HTTPS</span>
+        </header>
+        <main style="padding:28px;flex:1;">
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Pagado este año</div><div class="kpi-val">$18,450.00</div></div>
+            <div class="kpi-card purple"><div class="kpi-label">Balance Activo</div><div class="kpi-val">$2,800.00</div></div>
+            <div class="kpi-card coral"><div class="kpi-label">Próximo Vencimiento</div><div class="kpi-val">28 DIC</div></div>
+          </div>
+
+          <div class="mm-cyber-panel" style="padding:0;overflow:hidden;">
+            <table style="width:100%;border-collapse:collapse;">
+              <thead>
+                <tr>
+                  <th style="padding:14px 18px;text-align:left;">Factura</th>
+                  <th style="padding:14px 18px;text-align:left;">Concepto</th>
+                  <th style="padding:14px 18px;text-align:left;">Fecha</th>
+                  <th style="padding:14px 18px;text-align:right;">Monto</th>
+                  <th style="padding:14px 18px;text-align:center;">Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="padding:14px 18px;font-family:var(--mm-font-mono);color:var(--mm-teal-bright);">MM-2026-0142</td>
+                  <td style="padding:14px 18px;">Producción Campaña Digital Q4</td>
+                  <td style="padding:14px 18px;">2026-12-10</td>
+                  <td style="padding:14px 18px;text-align:right;font-family:var(--mm-font-mono);">$2,800.00</td>
+                  <td style="padding:14px 18px;text-align:center;"><span class="status-pill pill-due">Pendiente</span></td>
+                </tr>
+                <tr>
+                  <td style="padding:14px 18px;font-family:var(--mm-font-mono);color:var(--mm-teal-bright);">MM-2026-0138</td>
+                  <td style="padding:14px 18px;">Dirección Creativa &amp; Motion Pack</td>
+                  <td style="padding:14px 18px;">2026-11-24</td>
+                  <td style="padding:14px 18px;text-align:right;font-family:var(--mm-font-mono);">$4,500.00</td>
+                  <td style="padding:14px 18px;text-align:center;"><span class="status-pill pill-paid">Pagada</span></td>
+                </tr>
+                <tr>
+                  <td style="padding:14px 18px;font-family:var(--mm-font-mono);color:var(--mm-teal-bright);">MM-2026-0131</td>
+                  <td style="padding:14px 18px;">Retainer Mensual Estrategia Media</td>
+                  <td style="padding:14px 18px;">2026-11-01</td>
+                  <td style="padding:14px 18px;text-align:right;font-family:var(--mm-font-mono);">$3,200.00</td>
+                  <td style="padding:14px 18px;text-align:center;"><span class="status-pill pill-sent">Enviada</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </main>
+        <footer data-portal-target="footer" style="padding:16px 28px;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-family:var(--mm-font-mono);font-size:12px;">&copy; 2026 <strong style="color:var(--mm-teal-bright);">MIKEL MEDIA</strong> &mdash; BILLING PORTAL</span>
+          <img src="images/mikel-media/logo-dark.svg" alt="Mikel Media" style="height:26px;">
+        </footer>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-splash" class="preview-section">
+    <div style="min-height:calc(100vh - 60px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;">
+      <img src="images/mikel-media/logo-dark.svg" alt="Mikel Media" style="height:78px;filter:drop-shadow(0 0 22px rgba(78,191,191,0.32));">
+      <div style="width:240px;height:3px;background:rgba(78,191,191,0.18);overflow:hidden;position:relative;">
+        <div style="position:absolute;inset:0;width:55%;background:linear-gradient(90deg,#7D468C,#4EBFBF,#F2785C);"></div>
+      </div>
+      <div style="font-family:var(--mm-font-mono);font-size:12px;letter-spacing:0.18em;color:var(--mm-teal-bright);">MIKEL MEDIA // BILLING CORE</div>
+    </div>
+  </section>
+
+  <section id="tab-invoice" class="preview-section" style="padding: 32px 16px;">
+    <div style="max-width:780px;margin:0 auto;background:#fff;color:#16243A;box-shadow:0 24px 64px rgba(0,0,0,0.6);">
+      <div style="height:5px;background:linear-gradient(90deg,#7D468C 0%,#4EBFBF 55%,#F2785C 100%);"></div>
+      <div style="background:#080F1D;color:#fff;padding:28px 36px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #4EBFBF;">
+        <img src="images/mikel-media/logo-dark.svg" alt="Mikel Media" style="height:54px;">
+        <div style="text-align:right;">
+          <div style="font-family:'Poppins',sans-serif;font-size:24px;font-weight:800;letter-spacing:0.08em;">INVOICE</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#76DDDD;">#MM-2026-0142</div>
+        </div>
+      </div>
+      <div style="padding:28px 36px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;padding-bottom:20px;border-bottom:1px solid #DCE4EE;margin-bottom:22px;">
+          <div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#7D468C;font-weight:700;letter-spacing:0.14em;margin-bottom:6px;">FROM // EMISOR</div>
+            <strong>Mikel Media LLC</strong><br>San Juan, Puerto Rico<br>billing@mikelmedia.com
+          </div>
+          <div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#7D468C;font-weight:700;letter-spacing:0.14em;margin-bottom:6px;">BILL TO // CLIENTE</div>
+            <strong>Acme Creative Corp</strong><br>María González<br>cuentas@acmecreative.com
+          </div>
+          <div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#7D468C;font-weight:700;letter-spacing:0.14em;margin-bottom:6px;">TELEMETRY // DETALLES</div>
+            <div style="display:flex;justify-content:space-between;"><span>Emisión:</span><strong style="font-family:'JetBrains Mono',monospace;">2026-12-10</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span>Vence:</span><strong style="font-family:'JetBrains Mono',monospace;">2026-12-28</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span>Total:</span><strong style="font-family:'JetBrains Mono',monospace;color:#7D468C;">$2,800.00</strong></div>
+          </div>
+        </div>
+        <table style="width:100%;border-collapse:collapse;">
+          <thead>
+            <tr>
+              <th style="background:#0F1C2E;color:#76DDDD;font-family:'JetBrains Mono',monospace;font-size:10px;padding:10px 12px;text-align:left;border-bottom:2px solid #4EBFBF;">DESCRIPCIÓN</th>
+              <th style="background:#0F1C2E;color:#76DDDD;font-family:'JetBrains Mono',monospace;font-size:10px;padding:10px 12px;text-align:right;border-bottom:2px solid #4EBFBF;">CANT.</th>
+              <th style="background:#0F1C2E;color:#76DDDD;font-family:'JetBrains Mono',monospace;font-size:10px;padding:10px 12px;text-align:right;border-bottom:2px solid #4EBFBF;">TARIFA</th>
+              <th style="background:#0F1C2E;color:#76DDDD;font-family:'JetBrains Mono',monospace;font-size:10px;padding:10px 12px;text-align:right;border-bottom:2px solid #4EBFBF;">SUBTOTAL</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding:12px;border-bottom:1px solid #DCE4EE;background:#fff;color:#16243A;"><strong>Producción Video Campaña Q4</strong><br><span style="color:#5B6E87;font-size:12px;">Concepto, guion, edición y entregas 16:9 + 9:16</span></td>
+              <td style="padding:12px;border-bottom:1px solid #DCE4EE;text-align:right;background:#fff;color:#16243A;">1</td>
+              <td style="padding:12px;border-bottom:1px solid #DCE4EE;text-align:right;background:#fff;color:#16243A;font-family:'JetBrains Mono',monospace;">$2,200.00</td>
+              <td style="padding:12px;border-bottom:1px solid #DCE4EE;text-align:right;background:#fff;color:#16243A;font-family:'JetBrains Mono',monospace;">$2,200.00</td>
+            </tr>
+            <tr>
+              <td style="padding:12px;border-bottom:1px solid #DCE4EE;background:#F7FAFC;color:#16243A;"><strong>Motion Graphics &amp; Branding Pack</strong><br><span style="color:#5B6E87;font-size:12px;">Animaciones de identidad y adaptaciones sociales</span></td>
+              <td style="padding:12px;border-bottom:1px solid #DCE4EE;text-align:right;background:#F7FAFC;color:#16243A;">1</td>
+              <td style="padding:12px;border-bottom:1px solid #DCE4EE;text-align:right;background:#F7FAFC;color:#16243A;font-family:'JetBrains Mono',monospace;">$600.00</td>
+              <td style="padding:12px;border-bottom:1px solid #DCE4EE;text-align:right;background:#F7FAFC;color:#16243A;font-family:'JetBrains Mono',monospace;">$600.00</td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="margin-top:24px;display:flex;justify-content:space-between;gap:28px;">
+          <div style="flex:1.2;border-left:3px solid #4EBFBF;padding-left:14px;font-size:12px;color:#5B6E87;">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#7D468C;font-weight:700;margin-bottom:4px;">TERMS &amp; NOTES</div>
+            Pago neto a 15 días. Aceptamos Stripe, ACH y transferencia bancaria.
+          </div>
+          <div style="flex:0.85;background:#080F1D;color:#F1F5F9;padding:16px 20px;border-top:3px solid #7D468C;border-bottom:2px solid #F2785C;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px;"><span>Subtotal</span><span style="font-family:'JetBrains Mono',monospace;">$2,800.00</span></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:12px;"><span>Tax (0%)</span><span style="font-family:'JetBrains Mono',monospace;">$0.00</span></div>
+            <div style="display:flex;justify-content:space-between;padding-top:10px;border-top:1px solid rgba(78,191,191,0.35);font-weight:700;font-size:16px;color:#76DDDD;"><span>TOTAL</span><span style="font-family:'JetBrains Mono',monospace;">$2,800.00</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="padding:14px 36px;background:#F4F7FA;border-top:1px solid #DCE4EE;display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;color:#5B6E87;">
+        <span>MIKEL MEDIA // DIGITAL BILLING SYSTEM</span>
+        <span>THANK YOU FOR YOUR BUSINESS</span>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    function showTab(id, btn) {
+      document.querySelectorAll('.preview-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.preview-tab').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:80"
+    volumes:
+      - ./:/var/www/app:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+    networks:
+      - invoiceninja
+
+  app:
+    image: invoiceninja-local:dev
+    build:
+      context: ./docker/php
+      dockerfile: Dockerfile.dev
+    restart: unless-stopped
+    environment:
+      CONTAINER_ROLE: app
+      AUTO_MIGRATE: "${AUTO_MIGRATE:-true}"
+    env_file:
+      - .env
+    volumes:
+      - ./:/var/www/app
+      - ninja_vendor:/var/www/app/vendor
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      gotenberg:
+        condition: service_started
+    networks:
+      - invoiceninja
+
+  worker:
+    image: invoiceninja-local:dev
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      CONTAINER_ROLE: worker
+    env_file:
+      - .env
+    volumes:
+      - ./:/var/www/app
+      - ninja_vendor:/var/www/app/vendor
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      app:
+        condition: service_started
+    networks:
+      - invoiceninja
+
+  scheduler:
+    image: invoiceninja-local:dev
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      CONTAINER_ROLE: scheduler
+    env_file:
+      - .env
+    volumes:
+      - ./:/var/www/app
+      - ninja_vendor:/var/www/app/vendor
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      app:
+        condition: service_started
+    networks:
+      - invoiceninja
+
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:-ninja_root_secret}"
+      MARIADB_DATABASE: "${DB_DATABASE:-ninja}"
+      MARIADB_USER: "${DB_USERNAME:-ninja}"
+      MARIADB_PASSWORD: "${DB_PASSWORD:-ninja}"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks:
+      - invoiceninja
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - invoiceninja
+
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    restart: unless-stopped
+    command:
+      - "gotenberg"
+      - "--chromium-auto-start=true"
+      - "--api-timeout=60s"
+    networks:
+      - invoiceninja
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "${MAILPIT_PORT:-8025}:8025"
+    networks:
+      - invoiceninja
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    profiles:
+      - tunnel
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: "${CLOUDFLARE_TUNNEL_TOKEN:-}"
+    depends_on:
+      - nginx
+    networks:
+      - invoiceninja
+
+volumes:
+  db_data:
+  redis_data:
+  ninja_vendor:
+
+networks:
+  invoiceninja:
+    driver: bridge

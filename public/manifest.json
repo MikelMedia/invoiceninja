@@ -1,23 +1,19 @@
 {
-    "name": "Invoice Ninja",
-    "short_name": "Invoice Ninja",
+    "name": "Mikel Media Billing",
+    "short_name": "Mikel Media",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "Invoice Clients, Track Work-Time, Get Paid Online.",
+    "background_color": "#080F1D",
+    "theme_color": "#4EBFBF",
+    "description": "Mikel Media — Client Billing, Proposals, Invoices & Payments.",
     "orientation": "portrait-primary",
-    "prefer_related_applications": true,
-    "related_applications": [
-        {
-            "platform": "play",
-            "id": "com.invoiceninja.app"
-        }, {
-            "platform": "itunes",
-            "url": "https://testflight.apple.com/join/MJ6WpaXh"
-        }
-    ],
+    "prefer_related_applications": false,
     "icons": [
+        {
+            "src": "images/mikel-media/favicon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml"
+        },
         {
             "src": "images/logo.png",
             "sizes": "512x512",

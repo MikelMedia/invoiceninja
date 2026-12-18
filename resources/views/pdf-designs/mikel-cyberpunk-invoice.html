@@ -1,0 +1,87 @@
+<!--
+  Mikel Media // Cyberpunk Invoice PDF Template for Invoice Ninja v5
+  Usage: Settings -> Invoice Design -> Custom Designs -> New -> paste into Body/Includes
+  Optimized for Gotenberg v8 (Chromium) + crisp printing.
+-->
+<style id="style">
+  :root {
+    --mm-void: #080F1D;
+    --mm-navy: #0F1C2E;
+    --mm-purple: #7D468C;
+    --mm-teal: #4EBFBF;
+    --mm-coral: #F2785C;
+    --mm-ink: #16243A;
+    --mm-muted: #5B6E87;
+    --mm-line: #DCE4EE;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 0; font-family: 'Source Sans 3', 'Helvetica Neue', Arial, sans-serif; font-size: 13px; color: var(--mm-ink); background: #FFFFFF; }
+  .mm-accent-strip { height: 5px; background: linear-gradient(90deg, var(--mm-purple) 0%, var(--mm-teal) 55%, var(--mm-coral) 100%); }
+  .mm-pdf-header { background: var(--mm-void); color: #F1F5F9; padding: 28px 36px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--mm-teal); }
+  .mm-pdf-header .company-logo { max-height: 58px; width: auto; }
+  .mm-pdf-badge { text-align: right; }
+  .mm-pdf-badge .doc-type { font-family: 'Poppins', Arial, sans-serif; font-size: 24px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #FFFFFF; margin: 0; }
+  .mm-pdf-badge .doc-number { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #76DDDD; letter-spacing: 0.1em; margin-top: 4px; }
+  .mm-pdf-body { padding: 28px 36px 36px; }
+  .mm-meta-grid { display: flex; justify-content: space-between; gap: 24px; margin-bottom: 26px; padding-bottom: 20px; border-bottom: 1px solid var(--mm-line); }
+  .mm-meta-col { flex: 1; }
+  .mm-meta-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mm-purple); font-weight: 700; margin-bottom: 6px; }
+  #entity-details { width: 100%; border-collapse: collapse; font-size: 12px; }
+  #entity-details td { padding: 3px 0; }
+  #entity-details td:last-child { text-align: right; font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+  [data-ref="table"] { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  [data-ref="table"] thead th { background: var(--mm-navy); color: #76DDDD; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; padding: 10px 12px; text-align: left; border-bottom: 2px solid var(--mm-teal); }
+  [data-ref="table"] tbody td { padding: 11px 12px; border-bottom: 1px solid var(--mm-line); vertical-align: top; }
+  [data-ref="table"] tbody tr:nth-child(even) { background: #F7FAFC; }
+  .mm-totals-wrap { margin-top: 24px; display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; }
+  .mm-notes { flex: 1.2; font-size: 12px; color: var(--mm-muted); border-left: 3px solid var(--mm-teal); padding-left: 14px; }
+  .mm-totals-box { flex: 0.9; background: var(--mm-void); color: #F1F5F9; padding: 16px 20px; border-top: 3px solid var(--mm-purple); border-bottom: 2px solid var(--mm-coral); }
+  .mm-totals-box table { width: 100%; border-collapse: collapse; }
+  .mm-totals-box td { padding: 5px 0; font-size: 12px; }
+  .mm-totals-box td:last-child { text-align: right; font-family: 'JetBrains Mono', monospace; }
+  .mm-totals-box tr.total-row td { padding-top: 10px; border-top: 1px solid rgba(78, 191, 191, 0.35); font-size: 16px; font-weight: 700; color: #76DDDD; }
+  .mm-pdf-footer { margin-top: 32px; padding: 14px 36px; background: #F4F7FA; border-top: 1px solid var(--mm-line); display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--mm-muted); letter-spacing: 0.08em; }
+</style>
+
+<div class="mm-accent-strip"></div>
+<header class="mm-pdf-header">
+  <div><img class="company-logo" src="$company.logo" alt="$company.name"></div>
+  <div class="mm-pdf-badge">
+    <div class="doc-type">$entity_label</div>
+    <div class="doc-number">#$number</div>
+  </div>
+</header>
+
+<section class="mm-pdf-body">
+  <div class="mm-meta-grid">
+    <div class="mm-meta-col">
+      <div class="mm-meta-label">FROM // EMISOR</div>
+      <div id="company-details">$company_details</div>
+      <div id="company-address">$company_address</div>
+    </div>
+    <div class="mm-meta-col">
+      <div class="mm-meta-label">BILL TO // CLIENTE</div>
+      <div id="client-details">$client_details</div>
+    </div>
+    <div class="mm-meta-col">
+      <div class="mm-meta-label">TELEMETRY // DETALLES</div>
+      <table id="entity-details">$entity_details</table>
+    </div>
+  </div>
+  <table id="product-table" data-ref="table">$product_table</table>
+  <div class="mm-totals-wrap">
+    <div class="mm-notes">
+      <div class="mm-meta-label">TERMS &amp; NOTES</div>
+      <div>$public_notes</div>
+      <div style="margin-top: 8px;">$terms</div>
+    </div>
+    <div class="mm-totals-box">
+      <div id="table-totals">$table_totals</div>
+    </div>
+  </div>
+</section>
+
+<footer class="mm-pdf-footer">
+  <span>MIKEL MEDIA // DIGITAL BILLING SYSTEM</span>
+  <span>THANK YOU FOR YOUR BUSINESS</span>
+</footer>
