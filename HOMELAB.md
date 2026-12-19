@@ -51,7 +51,7 @@ En tu servidor Linux del Homelab (con Docker y Docker Compose instalados):
    - `APP_URL=https://facturas.tudominio.com`
    - Contraseñas seguras en `DB_PASSWORD` y `DB_ROOT_PASSWORD`
    - Tu token de Cloudflare Tunnel en `CLOUDFLARE_TUNNEL_TOKEN` (apuntando el Public Hostname en Cloudflare Zero Trust a `http://nginx:80`)
-   - Opcional cuando estés listo: `MIKEL_AI_PROVIDER`, `MIKEL_AI_API_KEY`, `MIKEL_WEBHOOK_SECRET` y credenciales SMTP reales.
+   - Opcional cuando estés listo: `MIKEL_AI_PROVIDER=omniroute`, `MIKEL_AI_BASE_URL` (ej. `http://<ip-homelab>:20128/v1`), `MIKEL_AI_MODEL`, `MIKEL_AI_API_KEY`, `MIKEL_WEBHOOK_SECRET` y credenciales SMTP reales.
 3. **Levanta el stack en modo producción:**
    ```bash
    docker compose -f docker-compose.yml -f docker-compose.homelab.yml --profile tunnel up -d --build

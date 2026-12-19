@@ -2,8 +2,9 @@
 
 return [
     'ai' => [
-        // Supported: gemini | anthropic | openai | heuristic
+        // Supported: omniroute | openai | gemini | anthropic | heuristic
         'provider' => env('MIKEL_AI_PROVIDER', 'heuristic'),
+        'base_url' => rtrim((string) env('MIKEL_AI_BASE_URL', ''), '/'),
         'model' => env('MIKEL_AI_MODEL', ''),
         'api_key' => env('MIKEL_AI_API_KEY', ''),
         'timeout' => (int) env('MIKEL_AI_TIMEOUT', 45),

@@ -18,6 +18,7 @@ use App\Models\Product;
 use App\Models\User;
 use DomainException;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -196,5 +197,55 @@ class MikelMediaBillingTest extends TestCase
         $this->assertNotNull($entry);
         $this->assertTrue($entry['needs_replenishment']);
         $this->assertEquals(500.00, $entry['recommended_top_up']);
+    }
+
+    public function test_omniroute_provider_calls_custom_base_url_and_creates_pending_quote(): void
+    {
+        app(ServiceCatalogSeederService::class)->seedForCompany($this->company, $this->user->id);
+
+        config()->set('mikel_media.ai.provider', 'omniroute');
+        config()->set('mikel_media.ai.base_url', 'http://omniroute.local:20128/v1');
+        config()->set('mikel_media.ai.model', 'mikel-proposals-combo');
+        config()->set('mikel_media.ai.api_key', 'or_test_key_123');
+
+        Http::fake([
+            'http://omniroute.local:20128/v1/chat/completions' => Http::response([
+                'choices' => [[
+                    'message' => [
+                        'content' => json_encode([
+                            'summary' => 'Propuesta OmniRoute para Restaurante La Bahía.',
+                            'rationale' => 'Combinación de Plan Crecimiento + Meta Ads + Fotografía.',
+                            'recommended_payment_template' => '50_50',
+                            'selected_items' => [
+                                ['product_key' => 'MM-SOCIAL-CRECIMIENTO', 'quantity' => 1, 'price' => 1150, 'reason' => '3 redes y Reels'],
+                                ['product_key' => 'MM-ADS-META', 'quantity' => 1, 'price' => 400, 'reason' => 'Pauta local Meta'],
+                                ['product_key' => 'MM-ADS-SETUP', 'quantity' => 1, 'price' => 350, 'reason' => 'Setup inicial'],
+                            ],
+                        ]),
+                    ],
+                ]],
+            ], 200),
+        ]);
+
+        $result = app(AiProposalEngineService::class)->generateProposalFromNotes(
+            $this->company,
+            $this->user->id,
+            [
+                'client_name' => 'Restaurante La Bahía',
+                'client_email' => 'hola@labahia.test',
+                'meeting_notes' => 'Necesitamos redes sociales y anuncios locales en Meta.',
+            ]
+        );
+
+        $this->assertEquals('omniroute', $result['analysis']['engine']);
+        $this->assertEquals(Approval::STATUS_PENDING, $result['approval']->status);
+        // Bundle rule bonified MM-ADS-SETUP ($350 -> $0): $1150 + $400 + $0 = $1550
+        $this->assertEquals(1550.00, (float) $result['quote']->amount);
+
+        Http::assertSent(function ($request) {
+            return $request->url() === 'http://omniroute.local:20128/v1/chat/completions'
+                && $request->hasHeader('Authorization', 'Bearer or_test_key_123')
+                && ($request['model'] ?? null) === 'mikel-proposals-combo';
+        });
     }
 }

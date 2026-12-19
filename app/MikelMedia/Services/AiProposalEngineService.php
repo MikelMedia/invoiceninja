@@ -134,8 +134,12 @@ class AiProposalEngineService
     {
         $provider = strtolower((string) config('mikel_media.ai.provider', 'heuristic'));
         $apiKey = (string) config('mikel_media.ai.api_key', '');
+        $baseUrl = (string) config('mikel_media.ai.base_url', '');
 
-        if ($apiKey !== '' && in_array($provider, ['gemini', 'anthropic', 'openai'], true)) {
+        $canCall = ($provider === 'omniroute' && $baseUrl !== '')
+            || ($apiKey !== '' && in_array($provider, ['gemini', 'anthropic', 'openai'], true));
+
+        if ($canCall) {
             try {
                 $llmResult = $this->callLlmProvider($provider, $apiKey, $brief, $catalog);
                 if (!empty($llmResult['selected_items'])) {
@@ -201,18 +205,30 @@ PROMPT;
                 ]);
             $resp->throw();
             $rawText = (string) data_get($resp->json(), 'content.0.text', '');
-        } elseif ($provider === 'openai') {
-            $model = config('mikel_media.ai.model') ?: 'gpt-4o-mini';
-            $resp = Http::timeout($timeout)
-                ->withToken($apiKey)
-                ->post('https://api.openai.com/v1/chat/completions', [
-                    'model' => $model,
-                    'response_format' => ['type' => 'json_object'],
-                    'messages' => [
-                        ['role' => 'system', 'content' => $systemPrompt],
-                        ['role' => 'user', 'content' => $userPrompt],
-                    ],
-                ]);
+        } elseif (in_array($provider, ['openai', 'omniroute'], true)) {
+            $baseUrl = rtrim((string) config('mikel_media.ai.base_url', ''), '/');
+            $endpoint = $baseUrl !== ''
+                ? (str_ends_with($baseUrl, '/chat/completions') ? $baseUrl : "{$baseUrl}/chat/completions")
+                : 'https://api.openai.com/v1/chat/completions';
+
+            $model = config('mikel_media.ai.model') ?: ($provider === 'omniroute' ? 'default' : 'gpt-4o-mini');
+            $request = Http::timeout($timeout);
+            if ($apiKey !== '') {
+                $request = $request->withToken($apiKey);
+            }
+
+            $body = [
+                'model' => $model,
+                'messages' => [
+                    ['role' => 'system', 'content' => $systemPrompt],
+                    ['role' => 'user', 'content' => $userPrompt],
+                ],
+            ];
+            if ($provider === 'openai') {
+                $body['response_format'] = ['type' => 'json_object'];
+            }
+
+            $resp = $request->post($endpoint, $body);
             $resp->throw();
             $rawText = (string) data_get($resp->json(), 'choices.0.message.content', '');
         }
