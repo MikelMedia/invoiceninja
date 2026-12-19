@@ -28,18 +28,12 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 COPY docker/php/php.ini /usr/local/etc/php/conf.d/99-invoiceninja.ini
 COPY docker/php/opcache.ini /usr/local/etc/php/conf.d/99-opcache.ini
+COPY docker/php/zz-fpm-homelab.conf /usr/local/etc/php-fpm.d/zz-homelab.conf
 COPY docker/php/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
 WORKDIR /var/www/app
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
-
-FROM node:22-bookworm-slim AS prod-assets
-WORKDIR /var/www/app
-COPY package.json package-lock.json vite.config.ts tailwind.config.cjs postcss.config.cjs ./
-COPY resources ./resources
-COPY public ./public
-RUN npm ci && npm run build
 
 FROM base AS prod
 ENV APP_ENV=production \
@@ -50,10 +44,10 @@ RUN sed -i 's/opcache.validate_timestamps = 1/opcache.validate_timestamps = 0/' 
         /usr/local/etc/php/conf.d/99-opcache.ini
 
 COPY composer.json composer.lock ./
-RUN composer install --no-dev --no-interaction --prefer-dist --no-scripts --no-autoloader
+RUN composer install --no-dev --no-interaction --prefer-dist --no-scripts --no-autoloader \
+    && rm -rf /root/.composer/cache
 
 COPY . .
-COPY --from=prod-assets /var/www/app/public/build ./public/build
 
 RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache public/storage \
     && composer dump-autoload --optimize --no-dev \

@@ -1,7 +1,7 @@
 services:
   nginx:
-    ports:
-      - "${BIND_ADDR:-127.0.0.1}:${APP_PORT:-8080}:80"
+    ports: !override
+      - "${BIND_ADDR:-127.0.0.1}:${APP_PORT:-3015}:80"
     volumes: !override
       - ninja_public:/var/www/app/public:ro
       - ninja_public_storage:/var/www/app/public/storage:ro
@@ -16,6 +16,8 @@ services:
     environment:
       CONTAINER_ROLE: app
       AUTO_MIGRATE: "true"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes: !override
       - ninja_storage:/var/www/app/storage
       - ninja_public:/var/www/app/public
@@ -24,6 +26,8 @@ services:
   worker:
     image: invoiceninja-local:prod
     pull_policy: never
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes: !override
       - ninja_storage:/var/www/app/storage
       - ninja_public_storage:/var/www/app/public/storage
@@ -31,9 +35,26 @@ services:
   scheduler:
     image: invoiceninja-local:prod
     pull_policy: never
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes: !override
       - ninja_storage:/var/www/app/storage
       - ninja_public_storage:/var/www/app/public/storage
+
+  db:
+    command:
+      - "--innodb-buffer-pool-size=128M"
+      - "--max-connections=60"
+      - "--performance-schema=OFF"
+
+  redis:
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+
+  gotenberg:
+    command:
+      - "gotenberg"
+      - "--chromium-auto-start=false"
+      - "--api-timeout=60s"
 
   mailpit:
     profiles:
