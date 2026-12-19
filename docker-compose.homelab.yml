@@ -19,6 +19,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes: !override
+      - ./.env:/var/www/app/.env
       - ninja_storage:/var/www/app/storage
       - ninja_public:/var/www/app/public
       - ninja_public_storage:/var/www/app/public/storage
@@ -29,6 +30,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes: !override
+      - ./.env:/var/www/app/.env:ro
       - ninja_storage:/var/www/app/storage
       - ninja_public_storage:/var/www/app/public/storage
 
@@ -38,6 +40,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes: !override
+      - ./.env:/var/www/app/.env:ro
       - ninja_storage:/var/www/app/storage
       - ninja_public_storage:/var/www/app/public/storage
 
