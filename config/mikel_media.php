@@ -8,6 +8,9 @@ return [
         'model' => env('MIKEL_AI_MODEL', ''),
         'api_key' => env('MIKEL_AI_API_KEY', ''),
         'timeout' => (int) env('MIKEL_AI_TIMEOUT', 45),
+        // Optional Cloudflare Access Service Token headers for Zero Trust-protected gateways (e.g. OmniRoute)
+        'cf_access_client_id' => env('MIKEL_AI_CF_ACCESS_CLIENT_ID', ''),
+        'cf_access_client_secret' => env('MIKEL_AI_CF_ACCESS_CLIENT_SECRET', ''),
     ],
 
     'webhook_secret' => env('MIKEL_WEBHOOK_SECRET', ''),

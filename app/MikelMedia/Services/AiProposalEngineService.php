@@ -212,9 +212,20 @@ PROMPT;
                 : 'https://api.openai.com/v1/chat/completions';
 
             $model = config('mikel_media.ai.model') ?: ($provider === 'omniroute' ? 'default' : 'gpt-4o-mini');
-            $request = Http::timeout($timeout);
+            $request = Http::timeout($timeout)->withoutRedirecting();
             if ($apiKey !== '') {
                 $request = $request->withToken($apiKey);
+            }
+
+            if ($provider === 'omniroute' && $baseUrl !== '') {
+                $cfId = (string) config('mikel_media.ai.cf_access_client_id', '');
+                $cfSecret = (string) config('mikel_media.ai.cf_access_client_secret', '');
+                if ($cfId !== '' && $cfSecret !== '') {
+                    $request = $request->withHeaders([
+                        'CF-Access-Client-Id' => $cfId,
+                        'CF-Access-Client-Secret' => $cfSecret,
+                    ]);
+                }
             }
 
             $body = [
@@ -233,9 +244,16 @@ PROMPT;
             $rawText = (string) data_get($resp->json(), 'choices.0.message.content', '');
         }
 
-        // Strip markdown code fences if present
-        $clean = preg_replace('/^```json\s*|\s*```$/m', '', trim($rawText));
-        $decoded = json_decode((string) $clean, true);
+        // Strip markdown code fences and any surrounding prose if present
+        $clean = trim((string) preg_replace('/^```(?:json)?\s*|\s*```$/m', '', trim($rawText)));
+        $decoded = json_decode($clean, true);
+        if (!is_array($decoded)) {
+            $firstBrace = strpos($clean, '{');
+            $lastBrace = strrpos($clean, '}');
+            if ($firstBrace !== false && $lastBrace !== false && $lastBrace > $firstBrace) {
+                $decoded = json_decode(substr($clean, $firstBrace, $lastBrace - $firstBrace + 1), true);
+            }
+        }
 
         return is_array($decoded) ? $decoded : [];
     }

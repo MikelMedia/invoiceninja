@@ -21,6 +21,7 @@ services:
       - "host.docker.internal:host-gateway"
     volumes: !override
       - ./.env:/var/www/app/.env
+      - ./config/mikel_media.php:/var/www/app/config/mikel_media.php:ro
       - ./app/MikelMedia:/var/www/app/app/MikelMedia:ro
       - ./routes/mikel_media.php:/var/www/app/routes/mikel_media.php:ro
       - ./resources/views/mikel:/var/www/app/resources/views/mikel:ro
@@ -37,6 +38,8 @@ services:
       - "host.docker.internal:host-gateway"
     volumes: !override
       - ./.env:/var/www/app/.env:ro
+      - ./config/mikel_media.php:/var/www/app/config/mikel_media.php:ro
+      - ./app/MikelMedia:/var/www/app/app/MikelMedia:ro
       - ninja_storage:/var/www/app/storage
       - ninja_public_storage:/var/www/app/public/storage
 
@@ -47,6 +50,8 @@ services:
       - "host.docker.internal:host-gateway"
     volumes: !override
       - ./.env:/var/www/app/.env:ro
+      - ./config/mikel_media.php:/var/www/app/config/mikel_media.php:ro
+      - ./app/MikelMedia:/var/www/app/app/MikelMedia:ro
       - ninja_storage:/var/www/app/storage
       - ninja_public_storage:/var/www/app/public/storage
 
