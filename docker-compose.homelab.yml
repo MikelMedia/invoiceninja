@@ -5,6 +5,7 @@ services:
     volumes: !override
       - ninja_public:/var/www/app/public:ro
       - ninja_public_storage:/var/www/app/public/storage:ro
+      - ./public/css/mikel-react-cyberpunk.css:/var/www/app/public/css/mikel-react-cyberpunk.css:ro
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
 
   app:
@@ -20,6 +21,8 @@ services:
       - "host.docker.internal:host-gateway"
     volumes: !override
       - ./.env:/var/www/app/.env
+      - ./resources/views/react/index.blade.php:/var/www/app/resources/views/react/index.blade.php:ro
+      - ./public/css/mikel-react-cyberpunk.css:/var/www/app/public/css/mikel-react-cyberpunk.css:ro
       - ninja_storage:/var/www/app/storage
       - ninja_public:/var/www/app/public
       - ninja_public_storage:/var/www/app/public/storage
