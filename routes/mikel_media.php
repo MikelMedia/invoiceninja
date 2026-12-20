@@ -10,6 +10,7 @@ Route::prefix('api/v1/mikel')->middleware('api')->group(function () {
     Route::post('/proposals/from-notes', [MikelApiController::class, 'proposalFromNotes']);
     Route::post('/bridges/calcom', [MikelApiController::class, 'calcomWebhook']);
     Route::post('/bridges/yogurt', [MikelApiController::class, 'yogurtBridge']);
+    Route::post('/bridges/pitchseal', [MikelApiController::class, 'pitchsealWebhook']);
     Route::get('/approvals', [MikelApiController::class, 'listApprovals']);
     Route::post('/approvals/{approval}/approve', [MikelApiController::class, 'approve']);
     Route::post('/approvals/{approval}/reject', [MikelApiController::class, 'reject']);
@@ -31,6 +32,7 @@ Route::prefix('mikel')->middleware('web')->name('mikel.')->group(function () {
     Route::post('/seed-catalog', [MikelControlCenterController::class, 'seedCatalog'])->name('seed_catalog');
     Route::post('/proposals/generate', [MikelControlCenterController::class, 'generateProposal'])->name('proposals.generate');
     Route::post('/approvals/{approval}/approve', [MikelControlCenterController::class, 'approve'])->name('approvals.approve');
+    Route::post('/approvals/{approval}/publish-pitchseal', [MikelControlCenterController::class, 'publishPitchSeal'])->name('approvals.pitchseal');
     Route::post('/approvals/{approval}/reject', [MikelControlCenterController::class, 'reject'])->name('approvals.reject');
     Route::post('/payment-plans', [MikelControlCenterController::class, 'storePaymentPlan'])->name('plans.store');
     Route::post('/payment-plans/installments/{installment}/pay', [MikelControlCenterController::class, 'payInstallment'])->name('plans.pay');

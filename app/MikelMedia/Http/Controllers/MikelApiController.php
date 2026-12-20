@@ -10,6 +10,7 @@ use App\MikelMedia\Models\SplitBill;
 use App\MikelMedia\Services\AiProposalEngineService;
 use App\MikelMedia\Services\ApprovalWorkflowService;
 use App\MikelMedia\Services\PaymentPlanService;
+use App\MikelMedia\Services\PitchSealBridgeService;
 use App\MikelMedia\Services\RetainerMonitorService;
 use App\MikelMedia\Services\SplitBillingService;
 use App\MikelMedia\Services\TwentyCrmBridgeService;
@@ -29,6 +30,7 @@ class MikelApiController extends Controller
         private readonly SplitBillingService $splitBilling,
         private readonly RetainerMonitorService $retainers,
         private readonly TwentyCrmBridgeService $twentyBridge,
+        private readonly PitchSealBridgeService $pitchSeal,
     ) {
     }
 
@@ -148,6 +150,37 @@ class MikelApiController extends Controller
         try {
             $result = $this->twentyBridge->handleYogurtSync($request->all());
             return response()->json($result, 201);
+        } catch (\Throwable $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function pitchsealWebhook(Request $request): JsonResponse
+    {
+        $psSecret = (string) config('mikel_media.pitchseal.webhook_secret', '');
+        $fallbackSecret = (string) config('mikel_media.webhook_secret', '');
+        $sigHeader = (string) $request->header('X-PitchSeal-Signature', '');
+        $provided = (string) ($request->header('X-MIKEL-WEBHOOK-SECRET') ?: $request->query('webhook_secret', ''));
+
+        $authorized = false;
+        if ($psSecret !== '' && $sigHeader !== '') {
+            $computed = hash('sha256', $psSecret . $request->getContent());
+            $authorized = hash_equals($computed, $sigHeader);
+        }
+        if (!$authorized && $psSecret !== '' && $provided !== '') {
+            $authorized = hash_equals($psSecret, $provided);
+        }
+        if (!$authorized && $fallbackSecret !== '' && $provided !== '') {
+            $authorized = hash_equals($fallbackSecret, $provided);
+        }
+
+        if (!$authorized) {
+            return response()->json(['error' => 'Unauthorized PitchSeal webhook signature.'], 401);
+        }
+
+        try {
+            $result = $this->pitchSeal->handleWebhook($request->all());
+            return response()->json($result, 200);
         } catch (\Throwable $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }

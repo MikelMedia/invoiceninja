@@ -21,6 +21,14 @@ return [
         'calcom_secret' => (string) env('MIKEL_CALCOM_WEBHOOK_SECRET', ''),
     ],
 
+    'pitchseal' => [
+        'api_url' => rtrim((string) env('MIKEL_PITCHSEAL_API_URL', 'http://pitchseal:8080'), '/'),
+        'public_url' => rtrim((string) env('MIKEL_PITCHSEAL_PUBLIC_URL', 'https://proposals.mikel.media'), '/'),
+        'webhook_secret' => (string) env('MIKEL_PITCHSEAL_WEBHOOK_SECRET', ''),
+        'booking_url' => (string) env('MIKEL_CALCOM_BOOKING_URL', 'https://cal.com/mikelmartinez'),
+        'auto_send_invoice' => (bool) env('MIKEL_PITCHSEAL_AUTO_SEND_INVOICE', true),
+    ],
+
     'retainers' => [
         'default_min_balance' => (float) env('MIKEL_EVERGREEN_MIN_BALANCE', 250),
     ],

@@ -54,6 +54,7 @@
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <a href="{{ url('/') }}" class="mm-btn button-secondary">← Admin Invoice Ninja</a>
+            <a href="{{ config('mikel_media.pitchseal.public_url', 'https://proposals.mikel.media') }}/app/dashboard" target="_blank" rel="noopener" class="mm-btn button-secondary">⚡ PitchSeal ↗</a>
             @if($company)
             <form method="POST" action="{{ route('mikel.seed_catalog') }}">
                 @csrf
@@ -193,27 +194,37 @@ Secret (HMAC X-Twenty-Webhook-Signature): {{ config('mikel_media.webhook_secret'
                                 </div>
                             </div>
 
-                            @if($ap->status !== 'approved')
-                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                                <form method="POST" action="{{ route('mikel.approvals.approve', $ap) }}">
-                                    @csrf
-                                    <input type="hidden" name="mark_sent" value="1">
-                                    <button type="submit" class="mm-btn button-primary">✓ Aprobar</button>
-                                </form>
-                                @if($ap->approvable_type === 'quote')
-                                <form method="POST" action="{{ route('mikel.approvals.approve', $ap) }}">
-                                    @csrf
-                                    <input type="hidden" name="mark_sent" value="1">
-                                    <input type="hidden" name="convert_to_invoice" value="1">
-                                    <button type="submit" class="mm-btn button-secondary">⚡ Aprobar + Convertir a Factura</button>
-                                </form>
+                            @php $psLink = data_get($ap->ai_recommendations, 'pitchseal.public_url'); @endphp
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                                @if($psLink)
+                                    <a href="{{ $psLink }}" target="_blank" rel="noopener" class="mm-btn button-secondary">🔗 Ver en PitchSeal ↗</a>
+                                @else
+                                    <form method="POST" action="{{ route('mikel.approvals.pitchseal', $ap) }}">
+                                        @csrf
+                                        <button type="submit" class="mm-btn button-primary">🚀 Publicar en PitchSeal</button>
+                                    </form>
                                 @endif
-                                <form method="POST" action="{{ route('mikel.approvals.reject', $ap) }}">
-                                    @csrf
-                                    <button type="submit" class="mm-btn button-danger">✕ Rechazar</button>
-                                </form>
+
+                                @if($ap->status !== 'approved')
+                                    <form method="POST" action="{{ route('mikel.approvals.approve', $ap) }}">
+                                        @csrf
+                                        <input type="hidden" name="mark_sent" value="1">
+                                        <button type="submit" class="mm-btn button-secondary">✓ Solo Aprobar</button>
+                                    </form>
+                                    @if($ap->approvable_type === 'quote')
+                                    <form method="POST" action="{{ route('mikel.approvals.approve', $ap) }}">
+                                        @csrf
+                                        <input type="hidden" name="mark_sent" value="1">
+                                        <input type="hidden" name="convert_to_invoice" value="1">
+                                        <button type="submit" class="mm-btn button-secondary">⚡ Aprobar + Factura</button>
+                                    </form>
+                                    @endif
+                                    <form method="POST" action="{{ route('mikel.approvals.reject', $ap) }}">
+                                        @csrf
+                                        <button type="submit" class="mm-btn button-danger">✕ Rechazar</button>
+                                    </form>
+                                @endif
                             </div>
-                            @endif
                         </div>
 
                         @if($ap->ai_rationale)

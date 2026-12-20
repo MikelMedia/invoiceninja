@@ -11,6 +11,7 @@ use App\MikelMedia\Models\SplitBill;
 use App\MikelMedia\Services\AiProposalEngineService;
 use App\MikelMedia\Services\ApprovalWorkflowService;
 use App\MikelMedia\Services\PaymentPlanService;
+use App\MikelMedia\Services\PitchSealBridgeService;
 use App\MikelMedia\Services\RetainerMonitorService;
 use App\MikelMedia\Services\ServiceCatalogSeederService;
 use App\MikelMedia\Services\SplitBillingService;
@@ -33,6 +34,7 @@ class MikelControlCenterController extends Controller
         private readonly SplitBillingService $splitBilling,
         private readonly RetainerMonitorService $retainers,
         private readonly ServiceCatalogSeederService $seeder,
+        private readonly PitchSealBridgeService $pitchSeal,
     ) {
     }
 
@@ -199,6 +201,31 @@ class MikelControlCenterController extends Controller
         return redirect()
             ->route('mikel.dashboard', ['tab' => 'approvals'])
             ->with('mm_success', 'Propuesta marcada como rechazada para revisión.');
+    }
+
+    public function publishPitchSeal(Request $request, Approval $approval): RedirectResponse
+    {
+        if ($redirect = $this->authorizeConsoleAccess($request)) {
+            return $redirect;
+        }
+        $company = Company::withoutGlobalScopes()->firstOrFail();
+        $userId = (int) ($company->owner()?->id ?? 1);
+
+        try {
+            $res = $this->pitchSeal->publishApproval(
+                $approval,
+                $userId,
+                $request->boolean('email_client', false)
+            );
+            $extra = $res['emailed'] ? ' y enviada por correo al cliente' : '';
+            return redirect()
+                ->route('mikel.dashboard', ['tab' => 'approvals'])
+                ->with('mm_success', "Propuesta publicada en PitchSeal{$extra}: {$res['public_url']}");
+        } catch (\Throwable $e) {
+            return redirect()
+                ->route('mikel.dashboard', ['tab' => 'approvals'])
+                ->with('mm_error', 'Error publicando en PitchSeal: ' . $e->getMessage());
+        }
     }
 
     public function storePaymentPlan(Request $request): RedirectResponse
