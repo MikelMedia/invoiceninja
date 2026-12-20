@@ -11,10 +11,8 @@
     <script>
       document.documentElement.style.backgroundColor = '#080F1D';
       try {
-        // Default React admin theme preference to dark mode if not explicitly chosen yet
-        if (!localStorage.getItem('theme')) {
-          localStorage.setItem('theme', 'dark');
-        }
+        // Invoice Ninja React reads `X-THEME` from localStorage before user settings load
+        localStorage.setItem('X-THEME', 'dark');
       } catch (e) {}
     </script>
 
@@ -81,7 +79,7 @@
     <link rel="modulepreload" crossorigin href="/Trash-B6digZTq.js">
     <link rel="modulepreload" crossorigin href="/src-CEFbjvQU.js">
     <link rel="stylesheet" crossorigin href="/src-CEtBEZOg.css">
-    <link rel="stylesheet" href="/css/mikel-react-cyberpunk.css?v=2">
+    <link rel="stylesheet" href="/css/mikel-react-cyberpunk.css?v=3">
   </head>
 
   <body class="h-full">

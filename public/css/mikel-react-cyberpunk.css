@@ -1,22 +1,23 @@
 /* ==========================================================================
    MIKEL MEDIA // CYBERPUNK ADMIN THEME FOR INVOICE NINJA REACT WEB APP
-   Crafted with Emil Kowalski Design Engineering principles:
-   - WCAG AA/AAA text hierarchy on deep cyber navy (zero dark-on-dark)
-   - Portal-aware styling (modals, dropdowns, popovers, selects outside #root)
-   - Explicit GPU-only transitions with custom ease-out, tactile :active press
-   - Touch-safe hover media queries & respectful prefers-reduced-motion
+   Architecture:
+   - Runs on top of React's NATIVE Dark Mode (`invoiceninja.dark` / Sg) so
+     every chart, command palette, toggle, dropdown & modal has native
+     high-contrast light ink, re-tinted from plain charcoal (#131316/#202024)
+     into Mikel Media Cyber Navy (#080F1D/#0F1C2E/#142338) + Purple/Teal/Coral.
+   - Emil Kowalski Design Engineering craft: custom ease-out, tactile :active
+     press, touch-safe hover, GPU-only transforms, respectful reduced motion.
    ========================================================================== */
 
 :root {
-  /* Surface Hierarchy */
   --mm-void: #080f1d;
+  --mm-deep: #060b16;
   --mm-sidebar: #0b1526;
   --mm-navy: #0f1c2e;
   --mm-card: #142338;
   --mm-elevated: #1b2d47;
-  --mm-hover-surface: rgba(78, 191, 191, 0.11);
+  --mm-hover-surface: rgba(78, 191, 191, 0.12);
 
-  /* Mikel Media Brand Accents */
   --mm-purple: #7d468c;
   --mm-purple-light: #c084d4;
   --mm-teal: #4ebfbf;
@@ -24,22 +25,18 @@
   --mm-coral: #f2785c;
   --mm-coral-bright: #ff9c85;
 
-  /* High-Contrast Ink Hierarchy (on #0F1C2E / #142338) */
-  --mm-ink-primary: #f3f6fa;     /* > 14:1 contrast */
-  --mm-ink-secondary: #c2d1e5;   /* > 10:1 contrast */
-  --mm-ink-muted: #8fa6c4;       /* > 6.2:1 contrast */
-  --mm-ink-placeholder: #738baa; /* > 4.6:1 contrast */
+  --mm-ink-primary: #f3f6fa;
+  --mm-ink-secondary: #c4d3e7;
+  --mm-ink-muted: #93abc9;
+  --mm-ink-placeholder: #738baa;
 
-  /* Hairlines & Glows */
-  --mm-border: rgba(78, 191, 191, 0.22);
+  --mm-border: rgba(78, 191, 191, 0.24);
   --mm-border-strong: rgba(78, 191, 191, 0.48);
   --mm-glow-teal: 0 0 18px rgba(78, 191, 191, 0.28);
   --mm-glow-purple: 0 0 22px rgba(125, 70, 140, 0.34);
 
-  /* Motion Tokens (Emil Kowalski custom ease-out, crisp <= 200ms) */
   --mm-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
-  /* Typography */
   --mm-font-heading: 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --mm-font-body: 'Source Sans 3', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --mm-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -80,20 +77,10 @@ body {
   background-attachment: fixed !important;
 }
 
-/* Default Readable Typography Across #root AND Portals (Modals / Dropdowns / Popovers) */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--mm-font-heading) !important;
   color: var(--mm-ink-primary) !important;
   letter-spacing: -0.015em;
-}
-
-p, li, dt, dd, label, legend, strong, b, small {
-  color: inherit;
-}
-
-label,
-.ant-form-item-label > label {
-  color: var(--mm-ink-secondary) !important;
 }
 
 /* Sharp Geometric Mikel Media Corners */
@@ -112,14 +99,27 @@ body .rounded-xl,
 }
 
 /* ==========================================================================
-   SURFACE HARMONIZATION (#root + Portals)
+   RE-TINT REACT NATIVE DARK PALETTE (Sg) -> MIKEL MEDIA CYBER NAVY
+   Sg.$1=#131316 rgb(19,19,22) | Sg.$2/#6=#202024 rgb(32,32,36)
+   Sg.$15=#222226 rgb(34,34,38) | Sg.$7/#20/#25=#26262C rgb(38,38,44)
+   Sg.$8=#2F2F36 rgb(47,47,54) | Sg.$4=#34343C rgb(52,52,60)
+   Sg.$23=#0B0B0D rgb(11,11,13)
    ========================================================================== */
-.bg-white,
-.bg-gray-50,
-.bg-slate-50,
-.bg-slate-100,
-.bg-zinc-900,
-.bg-gray-900,
+
+/* Deepest page canvas -> Void Navy */
+[style*="background-color: rgb(19, 19, 22)"],
+[style*="background-color: rgb(11, 11, 13)"],
+[style*="background-color: #131316"],
+[style*="background-color: #0B0B0D"],
+[style*="background-color: #0b0b0d"] {
+  background-color: var(--mm-void) !important;
+}
+
+/* Primary cards, panels, modals, dropdowns -> Deep Cyber Navy */
+[style*="background-color: rgb(32, 32, 36)"],
+[style*="background-color: rgb(34, 34, 38)"],
+[style*="background-color: #202024"],
+[style*="background-color: #222226"],
 .ant-card,
 .ant-modal-content,
 .ant-modal-header,
@@ -127,34 +127,84 @@ body .rounded-xl,
 .ant-dropdown-menu,
 .ant-select-dropdown,
 .ant-popover-inner,
-.ant-picker-panel-container,
-[role="dialog"],
-[role="menu"],
-[role="listbox"],
-[style*="background-color: rgb(255, 255, 255)"],
-[style*="background-color: rgb(249, 250, 251)"],
-[style*="background-color: rgb(24, 24, 27)"],
-[style*="background-color: rgb(20, 20, 20)"],
-[style*="background-color: rgb(31, 41, 55)"],
-[style*="background-color: rgb(17, 24, 39)"],
-[style*="background-color: #ffffff"],
-[style*="background-color: #fff"],
-[style*="background-color: #18181b"],
-[style*="background-color: #141414"] {
+.ant-picker-panel-container {
   background-color: var(--mm-navy) !important;
   color: var(--mm-ink-primary) !important;
 }
 
-.bg-gray-100,
-.bg-gray-200,
-.bg-slate-200,
-.bg-slate-300,
-[style*="background-color: rgb(243, 244, 246)"],
-[style*="background-color: rgb(242, 242, 242)"],
-[style*="background-color: rgb(229, 231, 235)"],
-[style*="background-color: rgb(39, 39, 42)"] {
+/* Secondary / elevated surfaces, inputs, pills -> Cyber Card */
+[style*="background-color: rgb(38, 38, 44)"],
+[style*="background-color: rgb(46, 46, 52)"],
+[style*="background-color: rgb(47, 47, 54)"],
+[style*="background-color: rgb(52, 52, 60)"],
+[style*="background-color: #26262C"],
+[style*="background-color: #26262c"],
+[style*="background-color: #2E2E34"],
+[style*="background-color: #2e2e34"],
+[style*="background-color: #2F2F36"],
+[style*="background-color: #2f2f36"],
+[style*="background-color: #34343C"],
+[style*="background-color: #34343c"] {
   background-color: var(--mm-card) !important;
   color: var(--mm-ink-primary) !important;
+}
+
+/* Borders from Sg (#3A3A42 / #3F3F46 / #2E2E34) -> Cyber Teal Hairlines */
+[style*="border-color: rgb(58, 58, 66)"],
+[style*="border-color: rgb(63, 63, 70)"],
+[style*="border-color: rgb(46, 46, 52)"],
+[class*="border-gray"],
+[class*="border-slate"],
+[class*="border-zinc"],
+[class*="divide-gray"] > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--mm-border) !important;
+}
+
+/* Safety Fallback If Any Light-Mode Surface Leaks (#fff / #f7f7f7 / #F4F4F5) */
+.bg-white,
+.bg-gray-50,
+.bg-gray-100,
+.bg-slate-50,
+.bg-slate-100,
+[style*="background-color: rgb(255, 255, 255)"],
+[style*="background-color: rgb(247, 247, 247)"],
+[style*="background-color: rgb(244, 244, 245)"],
+[style*="background-color: rgb(242, 242, 242)"],
+[style*="background-color: rgb(243, 244, 246)"] {
+  background-color: var(--mm-navy) !important;
+  color: var(--mm-ink-primary) !important;
+}
+
+/* Safety Fallback For Any Light-Mode Dark Ink (Cg.$3=#2a303d, Cg.$14/#18=#27272A, Cg.$16=#717179) */
+.text-black,
+.text-gray-900,
+.text-gray-800,
+.text-slate-900,
+.text-slate-800,
+.text-zinc-900,
+.text-zinc-800,
+[style*="color: rgb(42, 48, 61)"],
+[style*="color: rgb(39, 39, 42)"],
+[style*="color: rgb(0, 0, 0)"],
+[style*="color: rgb(17, 24, 39)"],
+[style*="color: rgb(31, 41, 55)"],
+[style*="color: #2a303d"],
+[style*="color: #27272A"],
+[style*="color: #27272a"],
+[style*="color: #000"] {
+  color: var(--mm-ink-primary) !important;
+}
+
+.text-gray-700,
+.text-gray-600,
+.text-gray-500,
+[style*="color: rgb(113, 113, 121)"],
+[style*="color: rgb(161, 161, 170)"],
+[style*="color: rgb(157, 157, 168)"],
+[style*="color: rgb(55, 65, 81)"],
+[style*="color: rgb(75, 85, 99)"],
+[style*="color: rgb(107, 114, 128)"] {
+  color: var(--mm-ink-muted) !important;
 }
 
 /* Sidebar & Top Header */
@@ -162,22 +212,19 @@ body .rounded-xl,
 #root nav,
 #root [data-cy="navigationBar"],
 #root [class*="sidebar"] {
-  background-color: rgba(11, 21, 38, 0.96) !important;
+  background-color: var(--mm-sidebar) !important;
   border-color: var(--mm-border) !important;
-  color: var(--mm-ink-secondary) !important;
 }
 
 #root header {
-  background: rgba(11, 21, 38, 0.88) !important;
+  background: rgba(11, 21, 38, 0.9) !important;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--mm-border) !important;
-  color: var(--mm-ink-primary) !important;
 }
 
 #root nav a,
 #root aside a {
-  color: var(--mm-ink-secondary) !important;
   border-left: 2px solid transparent;
   transition: background-color 150ms var(--mm-ease-out), color 150ms var(--mm-ease-out), border-color 150ms var(--mm-ease-out);
 }
@@ -188,6 +235,23 @@ body .rounded-xl,
     background-color: var(--mm-hover-surface) !important;
     color: var(--mm-teal-bright) !important;
     border-left-color: rgba(78, 191, 191, 0.6);
+  }
+
+  .hover\:text-gray-900:hover,
+  .hover\:text-gray-800:hover,
+  .hover\:text-gray-700:hover,
+  .hover\:text-gray-600:hover {
+    color: var(--mm-teal-bright) !important;
+  }
+
+  .hover\:bg-gray-50:hover,
+  .hover\:bg-gray-100:hover,
+  .hover\:bg-gray-200:hover,
+  .ant-dropdown-menu-item:hover,
+  [role="menuitem"]:hover,
+  [role="option"]:hover {
+    background-color: var(--mm-hover-surface) !important;
+    color: var(--mm-ink-primary) !important;
   }
 }
 
@@ -201,180 +265,21 @@ body .rounded-xl,
   box-shadow: inset 0 0 16px rgba(78, 191, 191, 0.14);
 }
 
-/* Borders & Dividers */
-[class*="border-gray"],
-[class*="border-slate"],
-[class*="border-zinc"],
-[class*="divide-gray"] > :not([hidden]) ~ :not([hidden]),
-.ant-card,
-.ant-modal-header,
-.ant-modal-footer {
-  border-color: var(--mm-border) !important;
-}
+/* Semantic Status Badges (Luminous on Dark Surfaces) */
+.text-blue-700, .text-blue-600, .text-blue-500, .text-indigo-600, a.text-primary { color: var(--mm-teal-bright) !important; }
+.bg-blue-50, .bg-blue-100 { background-color: rgba(78, 191, 191, 0.16) !important; color: var(--mm-teal-bright) !important; }
+.text-green-800, .text-green-700, .text-green-600, .text-emerald-600 { color: #6ee7b7 !important; }
+.bg-green-50, .bg-green-100 { background-color: rgba(16, 185, 129, 0.16) !important; color: #6ee7b7 !important; }
+.text-yellow-800, .text-yellow-700, .text-amber-600 { color: #fcd34d !important; }
+.bg-yellow-50, .bg-yellow-100 { background-color: rgba(245, 158, 11, 0.16) !important; color: #fcd34d !important; }
+.text-red-800, .text-red-700, .text-red-600 { color: #ff9c85 !important; }
+.bg-red-50, .bg-red-100 { background-color: rgba(242, 120, 92, 0.18) !important; color: #ff9c85 !important; }
+.text-purple-600, .text-purple-500 { color: #d8a7eb !important; }
+.bg-purple-50, .bg-purple-100 { background-color: rgba(125, 70, 140, 0.28) !important; color: #e6c6f5 !important; }
 
-/* ==========================================================================
-   ZERO DARK-ON-DARK TEXT FIX (Tailwind, Ant Design, Inline Styles, Hover)
-   ========================================================================== */
-
-/* Primary Dark Text Classes -> Crisp Luminous Off-White */
-.text-black,
-.text-gray-900,
-.text-gray-800,
-.text-slate-900,
-.text-slate-800,
-.text-zinc-900,
-.text-zinc-800,
-.text-neutral-900,
-.text-neutral-800,
-.ant-typography,
-.ant-modal-title,
-.ant-card-head-title,
-.ant-dropdown-menu-title-content,
-.ant-select-selection-item,
-.ant-select-item-option-content,
-.ant-tabs-tab-btn,
-.ant-menu-item,
-.ant-menu-submenu-title,
-.ant-statistic-content,
-[style*="color: rgb(0, 0, 0)"],
-[style*="color: rgb(17, 24, 39)"],
-[style*="color: rgb(31, 41, 55)"],
-[style*="color: rgb(24, 24, 27)"],
-[style*="color: #000"],
-[style*="color: #111"],
-[style*="color: #18181b"],
-[style*="color: #1f2937"],
-[style*="color: #2e2e34"] {
-  color: var(--mm-ink-primary) !important;
-}
-
-/* Secondary Dark Text Classes -> High-Contrast Cool Slate */
-.text-gray-700,
-.text-gray-600,
-.text-slate-700,
-.text-slate-600,
-.text-zinc-700,
-.text-zinc-600,
-.ant-statistic-title,
-[style*="color: rgb(55, 65, 81)"],
-[style*="color: rgb(75, 85, 99)"],
-[style*="color: #374151"],
-[style*="color: #4b5563"] {
-  color: var(--mm-ink-secondary) !important;
-}
-
-/* Muted Metadata Classes -> Still WCAG AA (> 6:1) */
-.text-gray-500,
-.text-gray-400,
-.text-slate-500,
-.text-zinc-500,
-[style*="color: rgb(107, 114, 128)"],
-[style*="color: #6b7280"] {
-  color: var(--mm-ink-muted) !important;
-}
-
-/* Prevent Hover From Reverting Text To Dark Gray/Black */
-@media (hover: hover) and (pointer: fine) {
-  .hover\:text-gray-900:hover,
-  .hover\:text-gray-800:hover,
-  .hover\:text-gray-700:hover,
-  .hover\:text-gray-600:hover,
-  .hover\:text-black:hover {
-    color: var(--mm-teal-bright) !important;
-  }
-
-  .hover\:bg-gray-50:hover,
-  .hover\:bg-gray-100:hover,
-  .hover\:bg-gray-200:hover,
-  .ant-dropdown-menu-item:hover,
-  .ant-select-item-option-active:not(.ant-select-item-option-disabled),
-  [role="menuitem"]:hover,
-  [role="option"]:hover {
-    background-color: var(--mm-hover-surface) !important;
-    color: var(--mm-ink-primary) !important;
-  }
-}
-
-/* Semantic Status Colors & Badges (Luminous on Dark Surfaces) */
-.text-blue-700,
-.text-blue-600,
-.text-blue-500,
-.text-indigo-600,
-a.text-primary {
-  color: var(--mm-teal-bright) !important;
-}
-
-.bg-blue-50,
-.bg-blue-100 {
-  background-color: rgba(78, 191, 191, 0.16) !important;
-  color: var(--mm-teal-bright) !important;
-}
-
-.text-green-800,
-.text-green-700,
-.text-green-600,
-.text-emerald-600 {
-  color: #6ee7b7 !important;
-}
-
-.bg-green-50,
-.bg-green-100 {
-  background-color: rgba(16, 185, 129, 0.16) !important;
-  color: #6ee7b7 !important;
-}
-
-.text-yellow-800,
-.text-yellow-700,
-.text-amber-600 {
-  color: #fcd34d !important;
-}
-
-.bg-yellow-50,
-.bg-yellow-100 {
-  background-color: rgba(245, 158, 11, 0.16) !important;
-  color: #fcd34d !important;
-}
-
-.text-red-800,
-.text-red-700,
-.text-red-600 {
-  color: #ff9c85 !important;
-}
-
-.bg-red-50,
-.bg-red-100 {
-  background-color: rgba(242, 120, 92, 0.18) !important;
-  color: #ff9c85 !important;
-}
-
-.text-purple-600,
-.text-purple-500 {
-  color: #d8a7eb !important;
-}
-
-.bg-purple-50,
-.bg-purple-100 {
-  background-color: rgba(125, 70, 140, 0.28) !important;
-  color: #e6c6f5 !important;
-}
-
-/* Icons inside dark containers inherit bright readable stroke/fill */
-svg.text-gray-900,
-svg.text-gray-800,
-svg.text-gray-700,
-svg.text-gray-600,
-svg.text-gray-500,
-svg.text-black {
-  color: var(--mm-ink-secondary) !important;
-}
-
-/* ==========================================================================
-   BUTTONS, TABLES & FORM CONTROLS (Tactile & Crisp)
-   ========================================================================== */
-
+/* Tactile Buttons & Primary Brand Gradient */
 button,
 .ant-btn {
-  color: var(--mm-ink-primary);
   transition: transform 150ms var(--mm-ease-out), background-color 150ms var(--mm-ease-out), border-color 150ms var(--mm-ease-out), box-shadow 150ms var(--mm-ease-out);
 }
 
@@ -408,7 +313,7 @@ button:active:not(:disabled),
   }
 }
 
-/* Tables & Tabular Financial Numbers */
+/* Tables & Tabular Numbers */
 table thead th,
 .ant-table-thead > tr > th {
   background-color: #101f36 !important;
@@ -440,7 +345,7 @@ table tbody tr:nth-child(even),
   }
 }
 
-/* Inputs, Selects, Placeholders */
+/* Inputs, Selects & Placeholders */
 input[type="text"],
 input[type="email"],
 input[type="password"],
@@ -469,25 +374,13 @@ textarea::placeholder {
 input:focus,
 textarea:focus,
 select:focus,
-.ant-input:focus,
-.ant-select-focused .ant-select-selector {
+.ant-input:focus {
   border-color: var(--mm-teal) !important;
   box-shadow: 0 0 0 2px rgba(78, 191, 191, 0.22), 0 0 14px rgba(78, 191, 191, 0.2) !important;
   outline: none !important;
 }
 
-/* Dropdown & Popover Origin-Aware Crisp Entrance */
-[role="menu"],
-[role="listbox"],
-.ant-dropdown-menu,
-.ant-popover-inner {
-  border: 1px solid var(--mm-border-strong) !important;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(78, 191, 191, 0.16) !important;
-}
-
-/* ==========================================================================
-   FLOATING QUICK LAUNCHER TO MIKEL MEDIA HUB (/mikel)
-   ========================================================================== */
+/* Floating Quick Launcher to Mikel Media Hub (/mikel) */
 .mm-hub-fab {
   position: fixed;
   right: 18px;
@@ -530,7 +423,6 @@ select:focus,
   box-shadow: 0 0 8px var(--mm-teal);
 }
 
-/* Reduced Motion: remove transform movement while keeping gentle comprehension transitions */
 @media (prefers-reduced-motion: reduce) {
   button:active:not(:disabled),
   .ant-btn:active:not(:disabled),
