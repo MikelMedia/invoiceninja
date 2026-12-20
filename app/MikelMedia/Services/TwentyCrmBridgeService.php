@@ -14,6 +14,11 @@ class TwentyCrmBridgeService
         'mikel@professionalchameleon.com',
     ];
 
+    public function __construct(
+        private readonly TelegramNotifierService $telegram,
+    ) {
+    }
+
     public function isConfigured(): bool
     {
         return $this->apiUrl() !== '' && $this->apiKey() !== '';
@@ -123,6 +128,15 @@ class TwentyCrmBridgeService
             $person['companyId'] ?? null
         );
 
+        $eName = TelegramNotifierService::esc($name);
+        $eTitle = TelegramNotifierService::esc($eventTitle);
+        $eStart = TelegramNotifierService::esc($startTime ?: 'Por confirmar');
+        $eMail = $email !== '' ? ' (' . TelegramNotifierService::esc($email) . ')' : '';
+        $this->telegram->send(
+            "{$prefix}\n<b>Evento:</b> {$eTitle}\n<b>Cliente:</b> {$eName}{$eMail}\n<b>Fecha:</b> <code>{$eStart}</code>\n<i>Guardado automáticamente en TwentyCRM.</i>",
+            [['text' => '📋 Abrir TwentyCRM', 'url' => 'https://twenty.professionalchameleon.com']]
+        );
+
         return [
             'status' => 'synced',
             'event' => $event,
@@ -210,6 +224,14 @@ class TwentyCrmBridgeService
             $markdown,
             $person['id'] ?? null,
             $person['companyId'] ?? null
+        );
+
+        $eTitle = TelegramNotifierService::esc($title);
+        $tagHint = $shouldTagPropuesta
+            ? "\n⚡ <b>Modo #propuesta activo</b> — OmniRoute está armando la cotización..."
+            : "\n📁 Archivada en TwentyCRM (sin disparar propuesta).";
+        $this->telegram->send(
+            "🎙️ <b>Notas subidas desde Yogurt</b>\n<b>Reunión:</b> {$eTitle}{$tagHint}"
         );
 
         return [

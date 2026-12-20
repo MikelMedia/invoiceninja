@@ -29,6 +29,12 @@ return [
         'auto_send_invoice' => (bool) env('MIKEL_PITCHSEAL_AUTO_SEND_INVOICE', true),
     ],
 
+    'telegram' => [
+        'bot_token' => (string) env('MIKEL_TELEGRAM_BOT_TOKEN', ''),
+        'chat_id' => (string) env('MIKEL_TELEGRAM_CHAT_ID', ''),
+        'enabled' => (bool) env('MIKEL_TELEGRAM_ENABLED', true),
+    ],
+
     'retainers' => [
         'default_min_balance' => (float) env('MIKEL_EVERGREEN_MIN_BALANCE', 250),
     ],

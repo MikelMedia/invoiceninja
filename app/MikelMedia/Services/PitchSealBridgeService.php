@@ -22,6 +22,7 @@ class PitchSealBridgeService
         private readonly AiProposalEngineService $proposalEngine,
         private readonly PaymentPlanService $paymentPlans,
         private readonly TwentyCrmBridgeService $twentyBridge,
+        private readonly TelegramNotifierService $telegram,
     ) {
     }
 
@@ -265,6 +266,11 @@ class PitchSealBridgeService
             }
         }
 
+        $this->telegram->send(
+            "🚀 <b>Propuesta publicada en PitchSeal</b>\n<b>Cliente:</b> " . TelegramNotifierService::esc($clientName) . "\n<b>Enlace:</b> {$publicUrl}",
+            [['text' => '🔗 Abrir Propuesta', 'url' => $publicUrl]]
+        );
+
         return [
             'pitchseal_id' => $pitchsealId,
             'slug' => $slug,
@@ -316,6 +322,13 @@ class PitchSealBridgeService
                 Log::warning('[MikelMedia PitchSeal] Failed to log proposal.viewed in TwentyCRM', ['error' => $e->getMessage()]);
             }
         }
+
+        $viewUrl = $this->publicUrl() . '/p/' . $slug;
+        $eViewer = TelegramNotifierService::esc($viewerName . ($viewerEmail !== '' ? " ({$viewerEmail})" : ''));
+        $this->telegram->send(
+            "👀 <b>Propuesta abierta en PitchSeal</b>\n<b>Visitante:</b> {$eViewer}\n<b>Propuesta:</b> <code>" . TelegramNotifierService::esc($slug) . "</code>\n<i>Buen momento para dar seguimiento.</i>",
+            [['text' => '📊 Ver Analítica en PitchSeal', 'url' => $this->publicUrl() . "/app/proposals/{$proposalId}/analytics"]]
+        );
 
         return ['status' => 'logged', 'event' => 'proposal.viewed', 'proposal_id' => $proposalId];
     }
@@ -453,6 +466,18 @@ class PitchSealBridgeService
                 Log::warning('[MikelMedia PitchSeal] Failed to log signed note in TwentyCRM', ['error' => $e->getMessage()]);
             }
         }
+
+        $eClient = TelegramNotifierService::esc($clientName);
+        $eSigner = TelegramNotifierService::esc($signerName);
+        $amtStr = number_format($grandTotal, 2);
+        $planLine = $planTemplate ? "\n<b>Plan de Pago:</b> <code>{$planTemplate}</code>" : '';
+        $this->telegram->send(
+            "✍️ <b>¡PROPUESTA FIRMADA EN PITCHSEAL!</b>\n<b>Cliente:</b> {$eClient}\n<b>Firmante:</b> {$eSigner}\n<b>Total firmado:</b> \${$amtStr} USD\n<b>Factura creada:</b> <code>{$invoice->number}</code>{$planLine}\n<b>Certificado SHA-256:</b> <code>" . TelegramNotifierService::esc($certificateId) . "</code>",
+            [
+                ['text' => '📄 Propuesta Firmada', 'url' => $publicUrl],
+                ['text' => '💳 Ver Factura', 'url' => url('/invoices')],
+            ]
+        );
 
         return [
             'status' => 'invoiced',

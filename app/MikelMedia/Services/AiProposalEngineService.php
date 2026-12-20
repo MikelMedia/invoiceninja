@@ -18,7 +18,8 @@ use Illuminate\Support\Str;
 class AiProposalEngineService
 {
     public function __construct(
-        private readonly ApprovalWorkflowService $approvalWorkflow
+        private readonly ApprovalWorkflowService $approvalWorkflow,
+        private readonly TelegramNotifierService $telegram,
     ) {
     }
 
@@ -105,6 +106,15 @@ class AiProposalEngineService
                 'ai_rationale' => $analysis['rationale'] ?? '',
                 'ai_recommendations' => $analysis,
             ]
+        );
+
+        $eClient = TelegramNotifierService::esc((string) ($client->name ?: 'Cliente'));
+        $eEngine = strtoupper((string) ($analysis['engine'] ?? 'AI'));
+        $amt = number_format((float) $quote->amount, 2);
+        $itemsCount = count($analysis['selected_items'] ?? []);
+        $this->telegram->send(
+            "⚡ <b>Nueva Propuesta IA en Pending Approval</b>\n<b>Cliente:</b> {$eClient}\n<b>Total estimado:</b> \${$amt} USD ({$itemsCount} servicios)\n<b>Motor:</b> <code>{$eEngine}</code> | <b>Quote:</b> <code>{$quote->number}</code>",
+            [['text' => '⚡ Revisar y Publicar en Mikel Hub', 'url' => url('/mikel?tab=approvals')]]
         );
 
         return [
