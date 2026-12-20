@@ -54,8 +54,40 @@ class MikelApiController extends Controller
 
         $payload = $request->all();
         $brief = $this->proposalEngine->normalizeIncomingPayload($payload);
+        $isTwentyWebhook = isset($payload['eventName'], $payload['record']) && is_array($payload['record']);
+
         if (trim($brief['meeting_notes']) === '') {
+            if ($isTwentyWebhook) {
+                return response()->json([
+                    'status' => 'ignored',
+                    'reason' => 'Empty note body; will trigger once notes and #propuesta are saved.',
+                ], 200);
+            }
             return response()->json(['error' => 'meeting_notes (or TwentyCRM record.bodyV2.markdown) is required.'], 422);
+        }
+
+        if ($isTwentyWebhook) {
+            $triggerText = mb_strtolower($brief['title'] . "\n" . $brief['meeting_notes']);
+            if (!preg_match('/(#propuesta|\bpropuesta\b|\bcotizaci[oó]n\b|#proposal|\bproposal\b|#quote)/iu', $triggerText)) {
+                return response()->json([
+                    'status' => 'ignored',
+                    'reason' => 'Regular CRM note ignored. Include #propuesta (or "propuesta") to generate an Invoice Ninja quote.',
+                ], 200);
+            }
+
+            if (!empty($brief['crm_reference'])) {
+                $existing = Approval::where('company_id', $company->id)
+                    ->where('crm_reference', $brief['crm_reference'])
+                    ->first();
+                if ($existing) {
+                    return response()->json([
+                        'status' => 'already_processed',
+                        'approval_id' => $existing->id,
+                        'approval_status' => $existing->status,
+                        'review_url' => url('/mikel?tab=approvals'),
+                    ], 200);
+                }
+            }
         }
 
         $result = $this->proposalEngine->generateProposalFromNotes($company, $userId, $payload);
@@ -303,7 +335,19 @@ class MikelApiController extends Controller
         if ($allowWebhookSecret) {
             $expected = (string) config('mikel_media.webhook_secret', '');
             $provided = (string) ($request->header('X-MIKEL-WEBHOOK-SECRET') ?: $request->query('webhook_secret', ''));
-            if ($expected !== '' && hash_equals($expected, $provided)) {
+            $isValidSecret = $expected !== '' && $provided !== '' && hash_equals($expected, $provided);
+
+            // Native TwentyCRM HMAC-SHA256 webhook signature: HMAC(secret, "<timestamp>:<raw_json_body>")
+            if (!$isValidSecret && $expected !== '') {
+                $twentySig = (string) $request->header('X-Twenty-Webhook-Signature', '');
+                $twentyTs = (string) $request->header('X-Twenty-Webhook-Timestamp', '');
+                if ($twentySig !== '' && $twentyTs !== '') {
+                    $computed = hash_hmac('sha256', "{$twentyTs}:{$request->getContent()}", $expected);
+                    $isValidSecret = hash_equals($computed, $twentySig);
+                }
+            }
+
+            if ($isValidSecret) {
                 $company = Company::withoutGlobalScopes()->first();
                 $userId = (int) ($company?->owner()?->id ?? 1);
                 return [$company, $userId];

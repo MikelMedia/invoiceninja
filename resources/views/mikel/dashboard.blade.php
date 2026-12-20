@@ -155,8 +155,12 @@
 
                 <div class="mm-card">
                     <div class="mm-card-title"><span>Webhook para TwentyCRM</span></div>
+                    <p style="font-size:12px;color:var(--mm-text-muted);margin-bottom:10px;">
+                        Incluye <code>#propuesta</code> (o la palabra <em>propuesta</em>) en el título o cuerpo de una Nota en TwentyCRM para generar automáticamente una cotización en <strong>Pending Approval</strong> (sin duplicados al editar).
+                    </p>
                     <div class="mm-code">POST {{ url('/api/v1/mikel/proposals/from-notes') }}
-Header: X-MIKEL-WEBHOOK-SECRET: {{ config('mikel_media.webhook_secret') ?: '(configurar MIKEL_WEBHOOK_SECRET)' }}</div>
+Operations: note.created, note.updated
+Secret (HMAC X-Twenty-Webhook-Signature): {{ config('mikel_media.webhook_secret') ?: '(configurar MIKEL_WEBHOOK_SECRET)' }}</div>
                 </div>
             </div>
         </div>

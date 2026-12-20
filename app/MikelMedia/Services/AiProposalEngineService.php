@@ -27,17 +27,28 @@ class AiProposalEngineService
      */
     public function normalizeIncomingPayload(array $payload): array
     {
-        // TwentyCRM webhook shape: { eventName, record: { id, title, bodyV2: { markdown }, company, person } }
+        // TwentyCRM webhook shape: { eventName, record: { id, title, bodyV2: { markdown, blocknote }, company, person } }
         if (isset($payload['record']) && is_array($payload['record'])) {
             $record = $payload['record'];
-            $markdown = $record['bodyV2']['markdown']
+            $markdown = (string) ($record['bodyV2']['markdown']
                 ?? $record['body']
                 ?? $record['description']
-                ?? '';
+                ?? '');
+
+            if (trim($markdown) === '' && !empty($record['bodyV2']['blocknote'])) {
+                $markdown = $this->extractTextFromBlocknote($record['bodyV2']['blocknote']);
+            }
+
+            $rawTitle = trim((string) ($record['title'] ?? ''));
+            $inferredClientFromTitle = trim((string) preg_replace(
+                '/^(#?propuesta|cotizaci[oó]n|reuni[oó]n(\s+con)?|meeting(\s+with)?|proposal|quote)\s*[:\-–—]?\s*/iu',
+                '',
+                (string) preg_replace('/#(propuesta|proposal|quote)\b/iu', '', $rawTitle)
+            ));
 
             $clientName = $record['company']['name']
                 ?? trim(($record['person']['name']['firstName'] ?? '') . ' ' . ($record['person']['name']['lastName'] ?? ''))
-                ?: ($payload['client_name'] ?? 'Prospecto TwentyCRM');
+                ?: ($payload['client_name'] ?? ($inferredClientFromTitle !== '' ? $inferredClientFromTitle : 'Prospecto TwentyCRM'));
 
             $clientEmail = $record['person']['emails']['primaryEmail']
                 ?? $record['email']
@@ -46,10 +57,10 @@ class AiProposalEngineService
             return [
                 'source' => 'twenty_crm',
                 'crm_reference' => (string) ($record['id'] ?? $payload['eventName'] ?? ''),
-                'title' => (string) ($record['title'] ?? 'Propuesta Mikel Media'),
+                'title' => $rawTitle !== '' ? $rawTitle : 'Propuesta Mikel Media',
                 'client_name' => $clientName,
                 'client_email' => $clientEmail,
-                'meeting_notes' => trim(($record['title'] ?? '') . "\n" . $markdown),
+                'meeting_notes' => trim($rawTitle . "\n" . $markdown),
                 'budget' => isset($payload['budget']) ? (float) $payload['budget'] : null,
             ];
         }
@@ -471,5 +482,34 @@ PROMPT;
         $quote->save();
 
         return $quote->fresh('client');
+    }
+
+    /**
+     * Extract plain text from TwentyCRM's BlockNote JSON string when markdown is not populated.
+     */
+    private function extractTextFromBlocknote(mixed $blocknote): string
+    {
+        $decoded = is_string($blocknote) ? json_decode($blocknote, true) : $blocknote;
+        if (!is_array($decoded)) {
+            return '';
+        }
+
+        $chunks = [];
+        $walk = function (mixed $node) use (&$walk, &$chunks): void {
+            if (!is_array($node)) {
+                return;
+            }
+            if (isset($node['text']) && is_string($node['text'])) {
+                $chunks[] = $node['text'];
+            }
+            foreach ($node as $key => $val) {
+                if ($key !== 'text' && is_array($val)) {
+                    $walk($val);
+                }
+            }
+        };
+        $walk($decoded);
+
+        return trim(implode(' ', array_filter(array_map('trim', $chunks))));
     }
 }
