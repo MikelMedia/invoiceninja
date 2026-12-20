@@ -12,6 +12,7 @@ use App\MikelMedia\Services\ApprovalWorkflowService;
 use App\MikelMedia\Services\PaymentPlanService;
 use App\MikelMedia\Services\RetainerMonitorService;
 use App\MikelMedia\Services\SplitBillingService;
+use App\MikelMedia\Services\TwentyCrmBridgeService;
 use App\Models\Company;
 use App\Models\CompanyToken;
 use App\Models\Invoice;
@@ -27,6 +28,7 @@ class MikelApiController extends Controller
         private readonly PaymentPlanService $paymentPlans,
         private readonly SplitBillingService $splitBilling,
         private readonly RetainerMonitorService $retainers,
+        private readonly TwentyCrmBridgeService $twentyBridge,
     ) {
     }
 
@@ -103,6 +105,52 @@ class MikelApiController extends Controller
             'review_url' => url('/mikel?tab=approvals'),
             'analysis' => $result['analysis'],
         ], 201);
+    }
+
+    public function calcomWebhook(Request $request): JsonResponse
+    {
+        $calSecret = (string) config('mikel_media.twenty.calcom_secret', '');
+        $fallbackSecret = (string) config('mikel_media.webhook_secret', '');
+        $sigHeader = (string) $request->header('X-Cal-Signature-256', '');
+        $provided = (string) ($request->header('X-MIKEL-WEBHOOK-SECRET') ?: $request->query('webhook_secret', ''));
+
+        $authorized = false;
+        if ($calSecret !== '' && $sigHeader !== '') {
+            $computed = hash_hmac('sha256', $request->getContent(), $calSecret);
+            $authorized = hash_equals($computed, $sigHeader);
+        }
+        if (!$authorized && $calSecret !== '' && $provided !== '') {
+            $authorized = hash_equals($calSecret, $provided);
+        }
+        if (!$authorized && $fallbackSecret !== '' && $provided !== '') {
+            $authorized = hash_equals($fallbackSecret, $provided);
+        }
+
+        if (!$authorized) {
+            return response()->json(['error' => 'Unauthorized Cal.com webhook signature.'], 401);
+        }
+
+        try {
+            $result = $this->twentyBridge->handleCalcomWebhook($request->all());
+            return response()->json($result, 200);
+        } catch (\Throwable $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function yogurtBridge(Request $request): JsonResponse
+    {
+        [$company] = $this->resolveCompanyContext($request, allowWebhookSecret: true);
+        if (!$company) {
+            return response()->json(['error' => 'Unauthorized: provide X-MIKEL-WEBHOOK-SECRET or X-API-TOKEN.'], 401);
+        }
+
+        try {
+            $result = $this->twentyBridge->handleYogurtSync($request->all());
+            return response()->json($result, 201);
+        } catch (\Throwable $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
 
     public function listApprovals(Request $request): JsonResponse

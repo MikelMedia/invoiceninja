@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('api/v1/mikel')->middleware('api')->group(function () {
     Route::get('/catalog', [MikelApiController::class, 'catalog']);
     Route::post('/proposals/from-notes', [MikelApiController::class, 'proposalFromNotes']);
+    Route::post('/bridges/calcom', [MikelApiController::class, 'calcomWebhook']);
+    Route::post('/bridges/yogurt', [MikelApiController::class, 'yogurtBridge']);
     Route::get('/approvals', [MikelApiController::class, 'listApprovals']);
     Route::post('/approvals/{approval}/approve', [MikelApiController::class, 'approve']);
     Route::post('/approvals/{approval}/reject', [MikelApiController::class, 'reject']);

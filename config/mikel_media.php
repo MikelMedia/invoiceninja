@@ -15,6 +15,12 @@ return [
 
     'webhook_secret' => env('MIKEL_WEBHOOK_SECRET', ''),
 
+    'twenty' => [
+        'api_url' => rtrim((string) env('MIKEL_TWENTY_API_URL', 'http://host.docker.internal:3007'), '/'),
+        'api_key' => (string) env('MIKEL_TWENTY_API_KEY', ''),
+        'calcom_secret' => (string) env('MIKEL_CALCOM_WEBHOOK_SECRET', ''),
+    ],
+
     'retainers' => [
         'default_min_balance' => (float) env('MIKEL_EVERGREEN_MIN_BALANCE', 250),
     ],
