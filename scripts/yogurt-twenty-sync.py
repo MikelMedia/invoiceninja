@@ -106,12 +106,8 @@ class YogurtMcpClient:
                 }
             )
 
-        for msg in messages:
-            proc.stdin.write(json.dumps(msg) + "\n")
-        proc.stdin.flush()
-        proc.stdin.close()
-
-        stdout, stderr = proc.communicate(timeout=20)
+        payload_str = "\n".join(json.dumps(msg) for msg in messages) + "\n"
+        stdout, stderr = proc.communicate(input=payload_str, timeout=20)
         results: dict[int, Any] = {}
         for line in stdout.splitlines():
             line = line.strip()
