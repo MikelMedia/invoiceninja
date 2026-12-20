@@ -21,6 +21,9 @@ services:
       - "host.docker.internal:host-gateway"
     volumes: !override
       - ./.env:/var/www/app/.env
+      - ./app/MikelMedia:/var/www/app/app/MikelMedia:ro
+      - ./routes/mikel_media.php:/var/www/app/routes/mikel_media.php:ro
+      - ./resources/views/mikel:/var/www/app/resources/views/mikel:ro
       - ./resources/views/react/index.blade.php:/var/www/app/resources/views/react/index.blade.php:ro
       - ./public/css/mikel-react-cyberpunk.css:/var/www/app/public/css/mikel-react-cyberpunk.css:ro
       - ninja_storage:/var/www/app/storage

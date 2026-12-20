@@ -22,6 +22,9 @@ Route::prefix('api/v1/mikel')->middleware('api')->group(function () {
 
 // Mikel Media Cyberpunk Control Center UI
 Route::prefix('mikel')->middleware('web')->name('mikel.')->group(function () {
+    Route::get('/login', [MikelControlCenterController::class, 'showLogin'])->name('login');
+    Route::post('/login', [MikelControlCenterController::class, 'authenticate'])->name('login.submit');
+    Route::post('/logout', [MikelControlCenterController::class, 'logout'])->name('logout');
     Route::get('/', [MikelControlCenterController::class, 'index'])->name('dashboard');
     Route::post('/seed-catalog', [MikelControlCenterController::class, 'seedCatalog'])->name('seed_catalog');
     Route::post('/proposals/generate', [MikelControlCenterController::class, 'generateProposal'])->name('proposals.generate');

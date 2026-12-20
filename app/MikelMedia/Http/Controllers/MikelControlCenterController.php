@@ -21,6 +21,7 @@ use App\Models\Quote;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class MikelControlCenterController extends Controller
@@ -35,9 +36,46 @@ class MikelControlCenterController extends Controller
     ) {
     }
 
-    public function index(Request $request): View
+    public function showLogin(): View|RedirectResponse
     {
-        $this->authorizeConsoleAccess($request);
+        if (app()->environment('local', 'testing') || Auth::check()) {
+            return redirect()->route('mikel.dashboard');
+        }
+
+        return view('mikel.login');
+    }
+
+    public function authenticate(Request $request): RedirectResponse
+    {
+        $credentials = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
+        ]);
+
+        if (Auth::attempt($credentials, true)) {
+            $request->session()->regenerate();
+            return redirect()->intended(route('mikel.dashboard'));
+        }
+
+        return back()
+            ->withErrors(['email' => 'Credenciales inválidas. Usa el mismo correo y contraseña de tu cuenta de Invoice Ninja.'])
+            ->onlyInput('email');
+    }
+
+    public function logout(Request $request): RedirectResponse
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('mikel.login');
+    }
+
+    public function index(Request $request): View|RedirectResponse
+    {
+        if ($redirect = $this->authorizeConsoleAccess($request)) {
+            return $redirect;
+        }
         $company = Company::withoutGlobalScopes()->first();
 
         $activeTab = $request->query('tab', 'proposals');
@@ -261,20 +299,24 @@ class MikelControlCenterController extends Controller
             ->with('mm_success', "Catálogo Mikel Media sincronizado: {$stats['created']} creados, {$stats['skipped']} existentes.");
     }
 
-    private function authorizeConsoleAccess(Request $request): void
+    private function authorizeConsoleAccess(Request $request): ?RedirectResponse
     {
         if (app()->environment('local', 'testing')) {
-            return;
+            return null;
         }
 
-        if (auth()->check()) {
-            return;
+        if (Auth::check()) {
+            return null;
         }
 
         $expected = (string) config('mikel_media.webhook_secret', '');
         $provided = (string) ($request->header('X-MIKEL-WEBHOOK-SECRET') ?: $request->cookie('mm_console_token', ''));
         if ($expected !== '' && hash_equals($expected, $provided)) {
-            return;
+            return null;
+        }
+
+        if ($request->isMethod('GET')) {
+            return redirect()->route('mikel.login');
         }
 
         abort(403, 'Authentication required for Mikel Media Control Center in production.');
