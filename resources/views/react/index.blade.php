@@ -81,7 +81,7 @@
     <link rel="modulepreload" crossorigin href="/Trash-B6digZTq.js">
     <link rel="modulepreload" crossorigin href="/src-CEFbjvQU.js">
     <link rel="stylesheet" crossorigin href="/src-CEtBEZOg.css">
-    <link rel="stylesheet" href="/css/mikel-react-cyberpunk.css?v=1">
+    <link rel="stylesheet" href="/css/mikel-react-cyberpunk.css?v=2">
   </head>
 
   <body class="h-full">

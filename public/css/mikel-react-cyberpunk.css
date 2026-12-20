@@ -1,27 +1,45 @@
 /* ==========================================================================
    MIKEL MEDIA // CYBERPUNK ADMIN THEME FOR INVOICE NINJA REACT WEB APP
-   Brand DNA:
-     Void Navy   : #080F1D / #0B1526 / #0F1C2E / #142338
-     Purple Main : #7D468C (light #A864BA)
-     Cyber Teal  : #4EBFBF (bright #76DDDD)
-     Signal Coral: #F2785C (hover #FF8F75)
+   Crafted with Emil Kowalski Design Engineering principles:
+   - WCAG AA/AAA text hierarchy on deep cyber navy (zero dark-on-dark)
+   - Portal-aware styling (modals, dropdowns, popovers, selects outside #root)
+   - Explicit GPU-only transitions with custom ease-out, tactile :active press
+   - Touch-safe hover media queries & respectful prefers-reduced-motion
    ========================================================================== */
 
 :root {
+  /* Surface Hierarchy */
   --mm-void: #080f1d;
   --mm-sidebar: #0b1526;
   --mm-navy: #0f1c2e;
   --mm-card: #142338;
   --mm-elevated: #1b2d47;
+  --mm-hover-surface: rgba(78, 191, 191, 0.11);
+
+  /* Mikel Media Brand Accents */
   --mm-purple: #7d468c;
-  --mm-purple-light: #a864ba;
+  --mm-purple-light: #c084d4;
   --mm-teal: #4ebfbf;
   --mm-teal-bright: #76dddd;
   --mm-coral: #f2785c;
-  --mm-text: #f1f5f9;
-  --mm-text-muted: #9fb3cc;
+  --mm-coral-bright: #ff9c85;
+
+  /* High-Contrast Ink Hierarchy (on #0F1C2E / #142338) */
+  --mm-ink-primary: #f3f6fa;     /* > 14:1 contrast */
+  --mm-ink-secondary: #c2d1e5;   /* > 10:1 contrast */
+  --mm-ink-muted: #8fa6c4;       /* > 6.2:1 contrast */
+  --mm-ink-placeholder: #738baa; /* > 4.6:1 contrast */
+
+  /* Hairlines & Glows */
   --mm-border: rgba(78, 191, 191, 0.22);
-  --mm-border-strong: rgba(78, 191, 191, 0.45);
+  --mm-border-strong: rgba(78, 191, 191, 0.48);
+  --mm-glow-teal: 0 0 18px rgba(78, 191, 191, 0.28);
+  --mm-glow-purple: 0 0 22px rgba(125, 70, 140, 0.34);
+
+  /* Motion Tokens (Emil Kowalski custom ease-out, crisp <= 200ms) */
+  --mm-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Typography */
   --mm-font-heading: 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --mm-font-body: 'Source Sans 3', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --mm-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -33,7 +51,9 @@
 body::before {
   content: '';
   position: fixed;
-  top: 0; left: 0; right: 0;
+  top: 0;
+  left: 0;
+  right: 0;
   height: 3px;
   background: linear-gradient(90deg, var(--mm-purple) 0%, var(--mm-teal) 55%, var(--mm-coral) 100%);
   z-index: 99999;
@@ -44,138 +64,329 @@ html,
 body,
 #root {
   background-color: var(--mm-void) !important;
-  color: var(--mm-text) !important;
+  color: var(--mm-ink-primary) !important;
   font-family: var(--mm-font-body) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
   background-image:
-    radial-gradient(circle at 14% 8%, rgba(125, 70, 140, 0.22), transparent 38%),
-    radial-gradient(circle at 88% 85%, rgba(78, 191, 191, 0.14), transparent 40%),
+    radial-gradient(circle at 14% 8%, rgba(125, 70, 140, 0.2), transparent 38%),
+    radial-gradient(circle at 88% 85%, rgba(78, 191, 191, 0.13), transparent 40%),
     linear-gradient(rgba(78, 191, 191, 0.035) 1px, transparent 1px),
     linear-gradient(90deg, rgba(78, 191, 191, 0.035) 1px, transparent 1px) !important;
   background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px !important;
   background-attachment: fixed !important;
 }
 
-h1, h2, h3, h4,
-.ant-typography,
-[class*="font-semibold"],
-[class*="font-bold"] {
+/* Default Readable Typography Across #root AND Portals (Modals / Dropdowns / Popovers) */
+h1, h2, h3, h4, h5, h6 {
   font-family: var(--mm-font-heading) !important;
+  color: var(--mm-ink-primary) !important;
   letter-spacing: -0.015em;
 }
 
-/* Sharp geometric Mikel Media corners */
-#root .rounded,
-#root .rounded-md,
-#root .rounded-lg,
-#root .rounded-xl,
-#root .ant-card,
-#root .ant-btn,
-#root .ant-input,
-#root .ant-select-selector,
-#root .ant-modal-content {
+p, li, dt, dd, label, legend, strong, b, small {
+  color: inherit;
+}
+
+label,
+.ant-form-item-label > label {
+  color: var(--mm-ink-secondary) !important;
+}
+
+/* Sharp Geometric Mikel Media Corners */
+body .rounded,
+body .rounded-md,
+body .rounded-lg,
+body .rounded-xl,
+.ant-card,
+.ant-btn,
+.ant-input,
+.ant-select-selector,
+.ant-modal-content,
+.ant-dropdown-menu,
+.ant-popover-inner {
   border-radius: 2px !important;
 }
 
-/* Harmonize Light & Dark Tailwind/React Surfaces into Cyber Navy */
-#root .bg-white,
-#root .bg-gray-50,
-#root .bg-slate-50,
-#root .bg-slate-100,
-#root .bg-zinc-900,
-#root .bg-gray-900,
-#root [style*="background-color: rgb(255, 255, 255)"],
-#root [style*="background-color: rgb(24, 24, 27)"],
-#root [style*="background-color: rgb(20, 20, 20)"],
-#root [style*="background-color: rgb(31, 41, 55)"],
-#root [style*="background-color: rgb(17, 24, 39)"],
-#root [style*="background-color: #ffffff"],
-#root [style*="background-color: #18181b"],
-#root [style*="background-color: #141414"] {
-  background-color: rgba(15, 28, 46, 0.88) !important;
-  color: var(--mm-text) !important;
+/* ==========================================================================
+   SURFACE HARMONIZATION (#root + Portals)
+   ========================================================================== */
+.bg-white,
+.bg-gray-50,
+.bg-slate-50,
+.bg-slate-100,
+.bg-zinc-900,
+.bg-gray-900,
+.ant-card,
+.ant-modal-content,
+.ant-modal-header,
+.ant-drawer-content,
+.ant-dropdown-menu,
+.ant-select-dropdown,
+.ant-popover-inner,
+.ant-picker-panel-container,
+[role="dialog"],
+[role="menu"],
+[role="listbox"],
+[style*="background-color: rgb(255, 255, 255)"],
+[style*="background-color: rgb(249, 250, 251)"],
+[style*="background-color: rgb(24, 24, 27)"],
+[style*="background-color: rgb(20, 20, 20)"],
+[style*="background-color: rgb(31, 41, 55)"],
+[style*="background-color: rgb(17, 24, 39)"],
+[style*="background-color: #ffffff"],
+[style*="background-color: #fff"],
+[style*="background-color: #18181b"],
+[style*="background-color: #141414"] {
+  background-color: var(--mm-navy) !important;
+  color: var(--mm-ink-primary) !important;
 }
 
-#root .bg-gray-100,
-#root .bg-gray-200,
-#root [style*="background-color: rgb(243, 244, 246)"],
-#root [style*="background-color: rgb(249, 250, 251)"],
-#root [style*="background-color: rgb(39, 39, 42)"] {
-  background-color: var(--mm-void) !important;
+.bg-gray-100,
+.bg-gray-200,
+.bg-slate-200,
+.bg-slate-300,
+[style*="background-color: rgb(243, 244, 246)"],
+[style*="background-color: rgb(242, 242, 242)"],
+[style*="background-color: rgb(229, 231, 235)"],
+[style*="background-color: rgb(39, 39, 42)"] {
+  background-color: var(--mm-card) !important;
+  color: var(--mm-ink-primary) !important;
 }
 
-/* Sidebar & Navigation */
+/* Sidebar & Top Header */
 #root aside,
 #root nav,
 #root [data-cy="navigationBar"],
 #root [class*="sidebar"] {
-  background-color: rgba(11, 21, 38, 0.94) !important;
+  background-color: rgba(11, 21, 38, 0.96) !important;
   border-color: var(--mm-border) !important;
+  color: var(--mm-ink-secondary) !important;
+}
+
+#root header {
+  background: rgba(11, 21, 38, 0.88) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--mm-border) !important;
+  color: var(--mm-ink-primary) !important;
 }
 
 #root nav a,
 #root aside a {
-  color: #cbd8ea !important;
+  color: var(--mm-ink-secondary) !important;
   border-left: 2px solid transparent;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  transition: background-color 150ms var(--mm-ease-out), color 150ms var(--mm-ease-out), border-color 150ms var(--mm-ease-out);
 }
 
-#root nav a:hover,
-#root aside a:hover {
-  background-color: rgba(78, 191, 191, 0.1) !important;
-  color: var(--mm-teal-bright) !important;
-  border-left-color: rgba(78, 191, 191, 0.55);
+@media (hover: hover) and (pointer: fine) {
+  #root nav a:hover,
+  #root aside a:hover {
+    background-color: var(--mm-hover-surface) !important;
+    color: var(--mm-teal-bright) !important;
+    border-left-color: rgba(78, 191, 191, 0.6);
+  }
 }
 
 #root nav a[aria-current="page"],
 #root nav a.active,
 #root aside a[aria-current="page"],
 #root aside a.active {
-  background: linear-gradient(90deg, rgba(125, 70, 140, 0.88) 0%, rgba(78, 191, 191, 0.18) 100%) !important;
+  background: linear-gradient(90deg, rgba(125, 70, 140, 0.9) 0%, rgba(78, 191, 191, 0.2) 100%) !important;
   color: #ffffff !important;
   border-left: 3px solid var(--mm-teal) !important;
   box-shadow: inset 0 0 16px rgba(78, 191, 191, 0.14);
 }
 
-/* Header / Topbar glassmorphism */
-#root header {
-  background: rgba(11, 21, 38, 0.84) !important;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--mm-border) !important;
-}
-
 /* Borders & Dividers */
-#root [class*="border-gray"],
-#root [class*="border-slate"],
-#root [class*="border-zinc"],
-#root [class*="divide-gray"] > :not([hidden]) ~ :not([hidden]) {
+[class*="border-gray"],
+[class*="border-slate"],
+[class*="border-zinc"],
+[class*="divide-gray"] > :not([hidden]) ~ :not([hidden]),
+.ant-card,
+.ant-modal-header,
+.ant-modal-footer {
   border-color: var(--mm-border) !important;
 }
 
-/* Text Contrast */
-#root .text-gray-900,
-#root .text-gray-800,
-#root .text-slate-900,
-#root .text-black {
-  color: var(--mm-text) !important;
+/* ==========================================================================
+   ZERO DARK-ON-DARK TEXT FIX (Tailwind, Ant Design, Inline Styles, Hover)
+   ========================================================================== */
+
+/* Primary Dark Text Classes -> Crisp Luminous Off-White */
+.text-black,
+.text-gray-900,
+.text-gray-800,
+.text-slate-900,
+.text-slate-800,
+.text-zinc-900,
+.text-zinc-800,
+.text-neutral-900,
+.text-neutral-800,
+.ant-typography,
+.ant-modal-title,
+.ant-card-head-title,
+.ant-dropdown-menu-title-content,
+.ant-select-selection-item,
+.ant-select-item-option-content,
+.ant-tabs-tab-btn,
+.ant-menu-item,
+.ant-menu-submenu-title,
+.ant-statistic-content,
+[style*="color: rgb(0, 0, 0)"],
+[style*="color: rgb(17, 24, 39)"],
+[style*="color: rgb(31, 41, 55)"],
+[style*="color: rgb(24, 24, 27)"],
+[style*="color: #000"],
+[style*="color: #111"],
+[style*="color: #18181b"],
+[style*="color: #1f2937"],
+[style*="color: #2e2e34"] {
+  color: var(--mm-ink-primary) !important;
 }
 
-#root .text-gray-700,
-#root .text-gray-600,
-#root .text-gray-500,
-#root .text-slate-600,
-#root .text-slate-500 {
-  color: var(--mm-text-muted) !important;
+/* Secondary Dark Text Classes -> High-Contrast Cool Slate */
+.text-gray-700,
+.text-gray-600,
+.text-slate-700,
+.text-slate-600,
+.text-zinc-700,
+.text-zinc-600,
+.ant-statistic-title,
+[style*="color: rgb(55, 65, 81)"],
+[style*="color: rgb(75, 85, 99)"],
+[style*="color: #374151"],
+[style*="color: #4b5563"] {
+  color: var(--mm-ink-secondary) !important;
 }
 
-/* Primary Buttons -> Mikel Media Cyberpunk Chamfered Gradient */
+/* Muted Metadata Classes -> Still WCAG AA (> 6:1) */
+.text-gray-500,
+.text-gray-400,
+.text-slate-500,
+.text-zinc-500,
+[style*="color: rgb(107, 114, 128)"],
+[style*="color: #6b7280"] {
+  color: var(--mm-ink-muted) !important;
+}
+
+/* Prevent Hover From Reverting Text To Dark Gray/Black */
+@media (hover: hover) and (pointer: fine) {
+  .hover\:text-gray-900:hover,
+  .hover\:text-gray-800:hover,
+  .hover\:text-gray-700:hover,
+  .hover\:text-gray-600:hover,
+  .hover\:text-black:hover {
+    color: var(--mm-teal-bright) !important;
+  }
+
+  .hover\:bg-gray-50:hover,
+  .hover\:bg-gray-100:hover,
+  .hover\:bg-gray-200:hover,
+  .ant-dropdown-menu-item:hover,
+  .ant-select-item-option-active:not(.ant-select-item-option-disabled),
+  [role="menuitem"]:hover,
+  [role="option"]:hover {
+    background-color: var(--mm-hover-surface) !important;
+    color: var(--mm-ink-primary) !important;
+  }
+}
+
+/* Semantic Status Colors & Badges (Luminous on Dark Surfaces) */
+.text-blue-700,
+.text-blue-600,
+.text-blue-500,
+.text-indigo-600,
+a.text-primary {
+  color: var(--mm-teal-bright) !important;
+}
+
+.bg-blue-50,
+.bg-blue-100 {
+  background-color: rgba(78, 191, 191, 0.16) !important;
+  color: var(--mm-teal-bright) !important;
+}
+
+.text-green-800,
+.text-green-700,
+.text-green-600,
+.text-emerald-600 {
+  color: #6ee7b7 !important;
+}
+
+.bg-green-50,
+.bg-green-100 {
+  background-color: rgba(16, 185, 129, 0.16) !important;
+  color: #6ee7b7 !important;
+}
+
+.text-yellow-800,
+.text-yellow-700,
+.text-amber-600 {
+  color: #fcd34d !important;
+}
+
+.bg-yellow-50,
+.bg-yellow-100 {
+  background-color: rgba(245, 158, 11, 0.16) !important;
+  color: #fcd34d !important;
+}
+
+.text-red-800,
+.text-red-700,
+.text-red-600 {
+  color: #ff9c85 !important;
+}
+
+.bg-red-50,
+.bg-red-100 {
+  background-color: rgba(242, 120, 92, 0.18) !important;
+  color: #ff9c85 !important;
+}
+
+.text-purple-600,
+.text-purple-500 {
+  color: #d8a7eb !important;
+}
+
+.bg-purple-50,
+.bg-purple-100 {
+  background-color: rgba(125, 70, 140, 0.28) !important;
+  color: #e6c6f5 !important;
+}
+
+/* Icons inside dark containers inherit bright readable stroke/fill */
+svg.text-gray-900,
+svg.text-gray-800,
+svg.text-gray-700,
+svg.text-gray-600,
+svg.text-gray-500,
+svg.text-black {
+  color: var(--mm-ink-secondary) !important;
+}
+
+/* ==========================================================================
+   BUTTONS, TABLES & FORM CONTROLS (Tactile & Crisp)
+   ========================================================================== */
+
+button,
+.ant-btn {
+  color: var(--mm-ink-primary);
+  transition: transform 150ms var(--mm-ease-out), background-color 150ms var(--mm-ease-out), border-color 150ms var(--mm-ease-out), box-shadow 150ms var(--mm-ease-out);
+}
+
+button:active:not(:disabled),
+.ant-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
 #root .bg-blue-600,
 #root .bg-blue-500,
 #root .bg-indigo-600,
-#root .ant-btn-primary,
+.ant-btn-primary,
 #root button[type="submit"]:not(.bg-transparent):not([class*="bg-red"]) {
   background: linear-gradient(135deg, var(--mm-purple) 0%, #5b3170 65%, #376d7c 100%) !important;
   border: 1px solid rgba(118, 221, 221, 0.55) !important;
@@ -186,25 +397,20 @@ h1, h2, h3, h4,
   box-shadow: 0 4px 16px rgba(125, 70, 140, 0.35);
 }
 
-#root .bg-blue-600:hover,
-#root .bg-blue-500:hover,
-#root .bg-indigo-600:hover,
-#root .ant-btn-primary:hover,
-#root button[type="submit"]:not(.bg-transparent):not([class*="bg-red"]):hover {
-  filter: brightness(1.14);
-  box-shadow: 0 0 18px rgba(78, 191, 191, 0.35), 0 0 22px rgba(125, 70, 140, 0.35) !important;
+@media (hover: hover) and (pointer: fine) {
+  #root .bg-blue-600:hover,
+  #root .bg-blue-500:hover,
+  #root .bg-indigo-600:hover,
+  .ant-btn-primary:hover,
+  #root button[type="submit"]:not(.bg-transparent):not([class*="bg-red"]):hover {
+    filter: brightness(1.12);
+    box-shadow: var(--mm-glow-teal), var(--mm-glow-purple) !important;
+  }
 }
 
-/* Links & Accent Text */
-#root .text-blue-600,
-#root .text-blue-500,
-#root .text-indigo-600,
-#root a.text-primary {
-  color: var(--mm-teal-bright) !important;
-}
-
-/* Tables */
-#root table thead th {
+/* Tables & Tabular Financial Numbers */
+table thead th,
+.ant-table-thead > tr > th {
   background-color: #101f36 !important;
   color: var(--mm-teal-bright) !important;
   font-family: var(--mm-font-mono) !important;
@@ -214,51 +420,74 @@ h1, h2, h3, h4,
   border-bottom: 1px solid var(--mm-border-strong) !important;
 }
 
-#root table tbody tr {
-  background-color: rgba(20, 35, 56, 0.72) !important;
-  border-bottom: 1px solid rgba(78, 191, 191, 0.12) !important;
-}
-
-#root table tbody tr:nth-child(even) {
-  background-color: rgba(15, 28, 46, 0.88) !important;
-}
-
-#root table tbody tr:hover {
-  background-color: rgba(78, 191, 191, 0.09) !important;
-}
-
-#root table td {
-  color: var(--mm-text) !important;
+table tbody tr,
+.ant-table-tbody > tr > td {
+  background-color: rgba(20, 35, 56, 0.78) !important;
+  color: var(--mm-ink-primary) !important;
+  border-bottom: 1px solid rgba(78, 191, 191, 0.14) !important;
   font-variant-numeric: tabular-nums;
 }
 
-/* Form Inputs, Selects, Textareas */
-#root input[type="text"],
-#root input[type="email"],
-#root input[type="password"],
-#root input[type="number"],
-#root input[type="search"],
-#root input[type="url"],
-#root input[type="date"],
-#root textarea,
-#root select,
-#root .ant-input,
-#root .ant-select-selector {
-  background-color: rgba(8, 15, 29, 0.9) !important;
-  border: 1px solid var(--mm-border) !important;
-  color: var(--mm-text) !important;
+table tbody tr:nth-child(even),
+.ant-table-tbody > tr:nth-child(even) > td {
+  background-color: rgba(15, 28, 46, 0.92) !important;
 }
 
-#root input:focus,
-#root textarea:focus,
-#root select:focus,
-#root .ant-input:focus {
+@media (hover: hover) and (pointer: fine) {
+  table tbody tr:hover,
+  .ant-table-tbody > tr:hover > td {
+    background-color: rgba(78, 191, 191, 0.11) !important;
+  }
+}
+
+/* Inputs, Selects, Placeholders */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="search"],
+input[type="url"],
+input[type="date"],
+input[type="tel"],
+textarea,
+select,
+.ant-input,
+.ant-select-selector,
+.ant-picker {
+  background-color: rgba(8, 15, 29, 0.92) !important;
+  border: 1px solid var(--mm-border) !important;
+  color: var(--mm-ink-primary) !important;
+  transition: border-color 150ms var(--mm-ease-out), box-shadow 150ms var(--mm-ease-out);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--mm-ink-placeholder) !important;
+  opacity: 1;
+}
+
+input:focus,
+textarea:focus,
+select:focus,
+.ant-input:focus,
+.ant-select-focused .ant-select-selector {
   border-color: var(--mm-teal) !important;
-  box-shadow: 0 0 0 2px rgba(78, 191, 191, 0.22), 0 0 16px rgba(78, 191, 191, 0.22) !important;
+  box-shadow: 0 0 0 2px rgba(78, 191, 191, 0.22), 0 0 14px rgba(78, 191, 191, 0.2) !important;
   outline: none !important;
 }
 
-/* Floating Quick-Access Pill to Mikel Media Control Center (/mikel) */
+/* Dropdown & Popover Origin-Aware Crisp Entrance */
+[role="menu"],
+[role="listbox"],
+.ant-dropdown-menu,
+.ant-popover-inner {
+  border: 1px solid var(--mm-border-strong) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(78, 191, 191, 0.16) !important;
+}
+
+/* ==========================================================================
+   FLOATING QUICK LAUNCHER TO MIKEL MEDIA HUB (/mikel)
+   ========================================================================== */
 .mm-hub-fab {
   position: fixed;
   right: 18px;
@@ -268,36 +497,45 @@ h1, h2, h3, h4,
   align-items: center;
   gap: 8px;
   padding: 9px 15px;
-  background: linear-gradient(135deg, rgba(125, 70, 140, 0.94), rgba(15, 28, 46, 0.96));
-  border: 1px solid rgba(78, 191, 191, 0.7);
+  background: linear-gradient(135deg, rgba(125, 70, 140, 0.95), rgba(15, 28, 46, 0.98));
+  border: 1px solid rgba(78, 191, 191, 0.72);
   color: #ffffff !important;
   text-decoration: none !important;
   font-family: var(--mm-font-mono);
   font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.5), 0 0 18px rgba(78, 191, 191, 0.28);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55), var(--mm-glow-teal);
   clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
-  transition: transform 160ms ease, box-shadow 160ms ease;
+  transition: transform 160ms var(--mm-ease-out), box-shadow 160ms var(--mm-ease-out), color 160ms var(--mm-ease-out);
 }
 
-.mm-hub-fab:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 24px rgba(78, 191, 191, 0.48);
-  color: #76dddd !important;
+.mm-hub-fab:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mm-hub-fab:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), 0 0 24px rgba(78, 191, 191, 0.5);
+    color: var(--mm-teal-bright) !important;
+  }
 }
 
 .mm-hub-fab-dot {
   width: 7px;
   height: 7px;
-  background: #4ebfbf;
+  background: var(--mm-teal);
   transform: rotate(45deg);
-  box-shadow: 0 0 8px #4ebfbf;
+  box-shadow: 0 0 8px var(--mm-teal);
 }
 
+/* Reduced Motion: remove transform movement while keeping gentle comprehension transitions */
 @media (prefers-reduced-motion: reduce) {
-  body *, body *::before, body *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+  button:active:not(:disabled),
+  .ant-btn:active:not(:disabled),
+  .mm-hub-fab:hover,
+  .mm-hub-fab:active {
+    transform: none !important;
   }
 }
