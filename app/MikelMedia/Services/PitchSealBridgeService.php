@@ -40,22 +40,18 @@ class PitchSealBridgeService
         $existingResp = $this->client()->get($this->apiUrl() . '/api/catalog', ['per_page' => 200]);
         $existingResp->throw();
         $existingItems = data_get($existingResp->json(), 'items', $existingResp->json());
-        $existingSkus = collect(is_array($existingItems) ? $existingItems : [])
-            ->pluck('sku')
-            ->filter()
-            ->map(fn ($s) => strtoupper((string) $s))
-            ->flip()
-            ->all();
+        $existingBySku = collect(is_array($existingItems) ? $existingItems : [])
+            ->filter(fn ($item) => !empty($item['sku']))
+            ->keyBy(fn ($item) => strtoupper((string) $item['sku']));
 
         $created = 0;
-        $skipped = 0;
+        $updated = 0;
         foreach ($catalog as $svc) {
             $sku = strtoupper((string) ($svc['product_key'] ?? ''));
-            if ($sku === '' || isset($existingSkus[$sku])) {
-                $skipped++;
+            if ($sku === '') {
                 continue;
             }
-            $resp = $this->client()->post($this->apiUrl() . '/api/catalog', [
+            $payload = [
                 'sku' => $sku,
                 'name' => (string) ($svc['name'] ?? $sku),
                 'category' => (string) ($svc['category'] ?? 'Mikel Media'),
@@ -63,13 +59,22 @@ class PitchSealBridgeService
                 'unit_price' => (float) ($svc['price'] ?? 0),
                 'billing_cycle' => (string) ($svc['billing_cycle'] ?? 'one_time'),
                 'default_tax' => 0.0,
-            ]);
+            ];
+            if ($existingBySku->has($sku) && !empty($existingBySku->get($sku)['id'])) {
+                $id = $existingBySku->get($sku)['id'];
+                $resp = $this->client()->put($this->apiUrl() . '/api/catalog/' . urlencode((string) $id), $payload);
+                if ($resp->successful()) {
+                    $updated++;
+                }
+                continue;
+            }
+            $resp = $this->client()->post($this->apiUrl() . '/api/catalog', $payload);
             if ($resp->successful()) {
                 $created++;
             }
         }
 
-        return ['created' => $created, 'skipped' => $skipped];
+        return ['created' => $created, 'updated' => $updated];
     }
 
     /**
@@ -197,14 +202,14 @@ class PitchSealBridgeService
             'currency' => 'USD',
             'accent_theme' => 'emerald',
             'cover_subtitle' => 'Revisa el alcance, activa add-ons opcionales y firma electrónicamente en menos de 2 minutos.',
-            'valid_until' => now()->addDays(15)->format('Y-m-d'),
+            'valid_until' => now()->addDays(30)->format('Y-m-d'),
             'pricing_mode' => 'table',
             'discount_percent' => 0.0,
             'tax_percent' => 0.0,
             'deposit_percent' => $depositPercent,
             'onboarding_enabled' => true,
             'booking_url' => (string) config('mikel_media.pitchseal.booking_url', 'https://cal.com/mikelmartinez'),
-            'terms_markdown' => "1. **Alcance y Entregables:** Los servicios incluidos corresponden a los ítems seleccionados en la tabla de precios al momento de la firma.\n2. **Depósito de Arranque:** El proyecto inicia una vez confirmada la firma electrónica y el depósito inicial ({$depositPercent}%).\n3. **Pauta Publicitaria:** La inversión en pauta (Meta/Google Ads) se paga directamente desde la cuenta publicitaria del cliente.\n4. **Aceptación Electrónica:** Al firmar debajo se genera un certificado criptográfico SHA-256 con validez contractual.",
+            'terms_markdown' => "1. **Validez:** Esta propuesta es válida por **30 días calendario** desde su fecha de emisión.\n2. **Alcance y Entregables:** Los servicios incluidos corresponden exactamente a los ítems seleccionados en la tabla de precios al momento de la firma.\n3. **Pagos e IVU:** Los montos en USD no incluyen IVU aplicable. El proyecto inicia al confirmarse la firma electrónica y el depósito inicial ({$depositPercent}%).\n4. **Pauta Publicitaria:** La inversión en anuncios (Meta/Google) se paga directamente desde la cuenta del Cliente.\n5. **Contrato y Firma Híbrida:** Al firmar, aceptas el [Acuerdo Maestro de Servicios (MSA) y NDA Mutuo de Mikel Media LLC](/assets/contrato-msa-nda.html), sellado con certificado criptográfico SHA-256. Para acuerdos recurrentes o proyectos mayores, Mikel Media podrá emitir adicionalmente el paquete formal vía Documenso.",
             'sections' => $sections,
             'pricing_items' => $pricingItems,
         ];

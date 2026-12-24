@@ -182,8 +182,12 @@ class AiProposalEngineService
     {
         $catalogJson = json_encode($catalog, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
         $systemPrompt = <<<PROMPT
-Eres el estratega comercial de Mikel Media (agencia creativa, redes sociales, pauta digital, producción audiovisual, fotografía y web).
+Eres el estratega comercial de Mikel Media (agencia creativa, Social Media, pauta digital, producción audiovisual, fotografía, desarrollo web, auditorías, consultoría, talleres y gerencia de proyectos).
 Analiza las notas de reunión de un prospecto y selecciona los servicios más adecuados EXCLUSIVAMENTE del catálogo provisto.
+Reglas clave:
+- Usa "A.I." o "Inteligencia Artificial" (nunca "IA") y "Social Media" (nunca "RR.SS.").
+- Los planes "MM-P2027-*" (Plan 2027) son una oferta selectiva: selecciónalos SOLO si las notas mencionan explícitamente "Plan 2027"; de lo contrario usa los planes regulares "MM-SOCIAL-*".
+- En servicios web, nunca menciones nombres de terceros: siempre se presentan como servicios de Mikel Media en colaboración con partners tecnológicos certificados de Mikel Media.
 Devuelve SOLO JSON válido con esta estructura exacta:
 {
   "summary": "Resumen ejecutivo de 2 líneas para el cliente",
