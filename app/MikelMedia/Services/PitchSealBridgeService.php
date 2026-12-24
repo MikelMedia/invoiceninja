@@ -418,12 +418,17 @@ class PitchSealBridgeService
         $invoice->due_date = now()->addDays(15)->format('Y-m-d');
         $invoice->line_items = $lineItems;
         $invoice->amount = $grandTotal;
-        $invoice->balance = $grandTotal;
-        $invoice->status_id = Invoice::STATUS_SENT;
-        $invoice->last_sent_date = now()->format('Y-m-d');
+        $invoice->balance = 0;
+        $invoice->status_id = Invoice::STATUS_DRAFT;
         $invoice->public_notes = "Factura generada automáticamente tras firma electrónica en PitchSeal.\nCertificado SHA-256: {$certificateId}\nPropuesta firmada: {$publicUrl}";
         $invoice->private_notes = "[PITCHSEAL_SIGNED] proposal_id={$proposalId} cert={$certificateId} sha256={$contentSha256} signer={$signerName} ({$clientEmail})";
         $invoice->save();
+
+        // Create native Invoice Ninja invitations, update ledger/client balance, and mark Sent
+        $invoice = $invoice->service()
+            ->createInvitations()
+            ->markSent(false)
+            ->save();
 
         // Automatically attach a Payment Plan matching the proposal's deposit percentage
         $planTemplate = null;
@@ -436,17 +441,56 @@ class PitchSealBridgeService
             }
         }
 
-        // Notify Mikel & optionally email client via Resend SMTP
+        $invoice = $invoice->fresh('invitations');
+        $invitation = $invoice->invitations->first();
+        $invoiceViewUrl = $invitation?->getLink() ?: url('/client/login');
+        $directPayUrl = $invitation?->getPaymentLink() ?: $invoiceViewUrl;
+
+        // Notify client via Resend SMTP with 1-click Invoice Ninja + Stripe payment link
         $emailedClient = false;
         if ($clientEmail !== '' && config('mikel_media.pitchseal.auto_send_invoice', true)) {
             try {
                 $depositDue = round((float) data_get($proposal, 'totals.deposit_due', $grandTotal * ($depositPercent / 100)), 2);
-                Mail::raw(
-                    "¡Gracias por firmar tu propuesta con Mikel Media, {$signerName}!\n\nTu certificado de firma electrónica es: {$certificateId}\nFactura generada: {$invoice->number} por \$" . number_format($grandTotal, 2) . " USD" . ($depositDue > 0 && $depositDue < $grandTotal ? " (depósito inicial: \$" . number_format($depositDue, 2) . " USD)" : '') . ".\n\nPuedes ver tu propuesta firmada en: {$publicUrl}\nPortal de facturación Mikel Media: " . url('/client/login') . "\n\n— Mikel Media Billing",
-                    function ($m) use ($clientEmail, $invoice) {
-                        $m->to($clientEmail)->subject("✅ Propuesta Firmada & Factura {$invoice->number} — Mikel Media");
-                    }
-                );
+                $eSignerHtml = e($signerName);
+                $eCertHtml = e($certificateId);
+                $eInvNumHtml = e($invoice->number);
+                $totalFmt = number_format($grandTotal, 2);
+                $depositRow = ($depositDue > 0 && $depositDue < $grandTotal)
+                    ? "<p style=\"margin:6px 0 0;color:#4ebfbf;font-weight:700;\">Depósito inicial a pagar ahora: \$" . number_format($depositDue, 2) . " USD</p>"
+                    : '';
+
+                $html = <<<HTML
+<!doctype html>
+<html lang="es">
+<body style="margin:0;padding:24px;background:#080f1d;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#f1f5f9;">
+  <div style="max-width:600px;margin:0 auto;background:#0f1a2e;border:1px solid rgba(114,152,200,0.25);border-radius:14px;overflow:hidden;">
+    <div style="padding:24px 28px;border-bottom:2px solid #4ebfbf;background:#080f1d;">
+      <div style="font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#4ebfbf;font-weight:700;">Mikel Media LLC · Facturación</div>
+      <h1 style="margin:6px 0 0;font-size:22px;color:#ffffff;">¡Gracias por firmar tu propuesta, {$eSignerHtml}!</h1>
+    </div>
+    <div style="padding:26px 28px;line-height:1.6;color:#e2e8f0;">
+      <p style="margin:0 0 16px;">Tu propuesta quedó sellada electrónicamente y ya generamos tu factura oficial en nuestro portal de clientes.</p>
+      <div style="background:#080f1d;border:1px solid rgba(114,152,200,0.22);border-radius:10px;padding:16px 18px;margin:0 0 22px;">
+        <p style="margin:0;"><strong>Factura:</strong> {$eInvNumHtml}</p>
+        <p style="margin:6px 0 0;"><strong>Total del acuerdo:</strong> \${$totalFmt} USD</p>
+        {$depositRow}
+        <p style="margin:6px 0 0;font-size:13px;color:#94a3b8;"><strong>Certificado SHA-256:</strong> {$eCertHtml}</p>
+      </div>
+      <div style="margin:0 0 22px;">
+        <a href="{$directPayUrl}" style="display:inline-block;background:#4ebfbf;color:#041218;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:8px;margin-right:10px;margin-bottom:10px;">Pagar Factura Ahora</a>
+        <a href="{$invoiceViewUrl}" style="display:inline-block;background:#16243d;color:#f1f5f9;border:1px solid rgba(114,152,200,0.35);text-decoration:none;font-weight:600;padding:12px 18px;border-radius:8px;margin-bottom:10px;">Ver Factura y Portal</a>
+      </div>
+      <p style="margin:0 0 10px;font-size:14px;color:#94a3b8;">También puedes consultar tu propuesta firmada en cualquier momento aquí:<br><a href="{$publicUrl}" style="color:#4ebfbf;">{$publicUrl}</a></p>
+      <p style="margin:18px 0 0;font-size:13px;color:#94a3b8;">¿Prefieres pagar por transferencia bancaria o ATH Móvil Business? Responde a este correo o escribe a <a href="mailto:billing@mikel.media" style="color:#4ebfbf;">billing@mikel.media</a>.</p>
+    </div>
+  </div>
+</body>
+</html>
+HTML;
+
+                Mail::html($html, function ($m) use ($clientEmail, $invoice) {
+                    $m->to($clientEmail)->subject("✅ Propuesta Firmada & Factura {$invoice->number} — Mikel Media");
+                });
                 $emailedClient = true;
             } catch (\Throwable $e) {
                 Log::warning('[MikelMedia PitchSeal] Failed to send signed invoice email', ['error' => $e->getMessage()]);
@@ -480,7 +524,7 @@ class PitchSealBridgeService
             "✍️ <b>¡PROPUESTA FIRMADA EN PITCHSEAL!</b>\n<b>Cliente:</b> {$eClient}\n<b>Firmante:</b> {$eSigner}\n<b>Total firmado:</b> \${$amtStr} USD\n<b>Factura creada:</b> <code>{$invoice->number}</code>{$planLine}\n<b>Certificado SHA-256:</b> <code>" . TelegramNotifierService::esc($certificateId) . "</code>",
             [
                 ['text' => '📄 Propuesta Firmada', 'url' => $publicUrl],
-                ['text' => '💳 Ver Factura', 'url' => url('/invoices')],
+                ['text' => '💳 Ver Factura', 'url' => $invoiceViewUrl],
             ]
         );
 
@@ -490,6 +534,8 @@ class PitchSealBridgeService
             'certificate_id' => $certificateId,
             'invoice_id' => $invoice->id,
             'invoice_number' => $invoice->number,
+            'invoice_url' => $invoiceViewUrl,
+            'payment_url' => $directPayUrl,
             'amount' => $grandTotal,
             'payment_plan' => $planTemplate,
             'emailed_client' => $emailedClient,
