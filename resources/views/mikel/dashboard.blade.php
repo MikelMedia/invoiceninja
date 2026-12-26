@@ -88,6 +88,7 @@
             <a href="{{ route('mikel.dashboard', ['tab' => 'plans']) }}" class="mm-tab {{ $activeTab === 'plans' ? 'active' : '' }}">03 // Planes de Pago ({{ $plans->count() }})</a>
             <a href="{{ route('mikel.dashboard', ['tab' => 'splits']) }}" class="mm-tab {{ $activeTab === 'splits' ? 'active' : '' }}">04 // Split Billing ({{ $splits->count() }})</a>
             <a href="{{ route('mikel.dashboard', ['tab' => 'retainers']) }}" class="mm-tab {{ $activeTab === 'retainers' ? 'active' : '' }}">05 // Retainers &amp; MCP</a>
+            <a href="{{ route('mikel.dashboard', ['tab' => 'ops']) }}" class="mm-tab {{ $activeTab === 'ops' ? 'active' : '' }}">06 // Onboarding &amp; Cierre</a>
         </nav>
 
         {{-- TAB 1: AI PROPOSAL BUILDER --}}
@@ -495,6 +496,99 @@ Secret (HMAC X-Twenty-Webhook-Signature): {{ config('mikel_media.webhook_secret'
       "bodyV2": { "markdown": "Quieren redes sociales con TikTok y reels, Meta + Google Ads, landing page y sesión de fotos." }
     }
   }'</div>
+            </div>
+        </div>
+        @endif
+
+        {{-- TAB 6: ONBOARDING & PROJECT CLOSEOUT --}}
+        @if($activeTab === 'ops')
+        <div class="mm-grid-2">
+            <div class="mm-card">
+                <div class="mm-card-title">
+                    <span>Arranque de Cliente (Post-Pago)</span>
+                    <span class="mm-pill mm-pill-approved">Auto en PaymentWasCreated</span>
+                </div>
+                <p style="font-size:13px;color:var(--mm-text-muted);margin-bottom:14px;">
+                    Cada pago recibido registra el cobro en <strong>TwentyCRM</strong>, sube clientes de Social Media / Contenido / Reels a <strong>Review</strong> y crea proyectos por Milestones (Kick-Off → M1 → M2 → M3 → Cierre/Case Study) en <strong>TaskView</strong>. También puedes dispararlo manual aquí (ej. ATH Móvil / transferencia):
+                </p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+                    <span class="mm-pill {{ config('mikel_media.twenty.api_key') ? 'mm-pill-approved' : 'mm-pill-pending' }}">TwentyCRM: {{ config('mikel_media.twenty.api_key') ? 'ON' : 'FALTA KEY' }}</span>
+                    <span class="mm-pill {{ config('mikel_media.review.hook_secret') ? 'mm-pill-approved' : 'mm-pill-pending' }}">Review Hook: {{ config('mikel_media.review.hook_secret') ? 'ON' : 'FALTA SECRET' }}</span>
+                    <span class="mm-pill {{ config('mikel_media.taskview.api_key') ? 'mm-pill-approved' : 'mm-pill-pending' }}">TaskView API: {{ config('mikel_media.taskview.api_key') ? 'ON' : 'FALTA KEY' }}</span>
+                </div>
+                <form method="POST" action="{{ route('mikel.onboarding.trigger') }}">
+                    @csrf
+                    <div class="mm-field">
+                        <label>Seleccionar Factura para Onboarding / Sync CRM</label>
+                        <select name="invoice_id" required>
+                            @foreach($invoices as $inv)
+                                <option value="{{ $inv->id }}">{{ $inv->number }} — {{ $inv->client?->name ?? 'Cliente' }} (${{ number_format((float) $inv->amount, 2) }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <button type="submit" class="mm-btn button-primary" style="width:100%;justify-content:center;" @if($invoices->isEmpty()) disabled @endif>🚀 Ejecutar Onboarding (CRM + Review / TaskView + Kick-Off)</button>
+                </form>
+            </div>
+
+            <div class="mm-cyber-panel">
+                <div class="mm-card-title">
+                    <span>Cierre de Proyecto, Case Study &amp; Exit</span>
+                    <span class="mm-pill mm-pill-draft">Lista 05</span>
+                </div>
+                <form method="POST" action="{{ route('mikel.projects.closeout') }}">
+                    @csrf
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                        <div class="mm-field">
+                            <label>Cliente / Empresa</label>
+                            <input type="text" name="client_name" required placeholder="Ej. Clínica Dental Caribe">
+                        </div>
+                        <div class="mm-field">
+                            <label>Nombre del Proyecto</label>
+                            <input type="text" name="project_title" required placeholder="Ej. Web Pro + Embudo Leads">
+                        </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                        <div class="mm-field">
+                            <label>Contacto</label>
+                            <input type="text" name="contact_name" placeholder="Nombre del contacto">
+                        </div>
+                        <div class="mm-field">
+                            <label>Email del Cliente</label>
+                            <input type="email" name="contact_email" placeholder="cliente@empresa.com">
+                        </div>
+                    </div>
+                    <div class="mm-field">
+                        <label>Case Study — 1. Punto de partida (Antes)</label>
+                        <textarea name="case_study_problem" rows="2" placeholder="Situación inicial o cuello de botella..."></textarea>
+                    </div>
+                    <div class="mm-field">
+                        <label>Case Study — 2. Qué construimos</label>
+                        <textarea name="case_study_solution" rows="2" placeholder="Entregables, automatizaciones o sistema implementado..."></textarea>
+                    </div>
+                    <div class="mm-field">
+                        <label>Case Study — 3. Resultados / Métricas</label>
+                        <textarea name="case_study_results" rows="2" placeholder="Resultados medibles o testimonio..."></textarea>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                        <div class="mm-field">
+                            <label>Decisión post-proyecto</label>
+                            <select name="outcome">
+                                <option value="closed">Cerrado (crear tarea reconexión 60d en CRM)</option>
+                                <option value="renew">Renovación / Retainer (abrir Oportunidad NEW)</option>
+                                <option value="upsell">Fase 2 / Upsell (abrir Oportunidad NEW)</option>
+                            </select>
+                        </div>
+                        <div class="mm-field">
+                            <label>Monto estimado renovación (opcional)</label>
+                            <input type="number" step="0.01" name="renewal_amount" placeholder="1150">
+                        </div>
+                    </div>
+                    <div class="mm-field" style="display:flex;align-items:center;gap:8px;">
+                        <input type="checkbox" id="send_client_email" name="send_client_email" value="1" style="width:auto;">
+                        <label for="send_client_email" style="margin:0;cursor:pointer;">Enviar ahora email de Exit Interview (Cal.com) + Google Review al cliente</label>
+                    </div>
+                    <button type="submit" class="mm-btn button-primary" style="width:100%;justify-content:center;">🏁 Registrar Cierre &amp; Case Study en TwentyCRM</button>
+                </form>
             </div>
         </div>
         @endif

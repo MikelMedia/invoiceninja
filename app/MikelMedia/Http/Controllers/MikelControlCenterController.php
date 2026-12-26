@@ -10,6 +10,7 @@ use App\MikelMedia\Models\PaymentPlanInstallment;
 use App\MikelMedia\Models\SplitBill;
 use App\MikelMedia\Services\AiProposalEngineService;
 use App\MikelMedia\Services\ApprovalWorkflowService;
+use App\MikelMedia\Services\ClientOnboardingService;
 use App\MikelMedia\Services\PaymentPlanService;
 use App\MikelMedia\Services\PitchSealBridgeService;
 use App\MikelMedia\Services\RetainerMonitorService;
@@ -35,6 +36,7 @@ class MikelControlCenterController extends Controller
         private readonly RetainerMonitorService $retainers,
         private readonly ServiceCatalogSeederService $seeder,
         private readonly PitchSealBridgeService $pitchSeal,
+        private readonly ClientOnboardingService $onboarding,
     ) {
     }
 
@@ -312,6 +314,67 @@ class MikelControlCenterController extends Controller
         return redirect()
             ->route('mikel.dashboard', ['tab' => 'retainers'])
             ->with('mm_success', 'Umbral Evergreen Retainer actualizado.');
+    }
+
+    public function triggerOnboarding(Request $request): RedirectResponse
+    {
+        if ($redirect = $this->authorizeConsoleAccess($request)) {
+            return $redirect;
+        }
+        $company = Company::withoutGlobalScopes()->firstOrFail();
+        $validated = $request->validate([
+            'invoice_id' => ['required', 'integer'],
+        ]);
+
+        $invoice = Invoice::withoutGlobalScopes()
+            ->where('company_id', $company->id)
+            ->findOrFail($validated['invoice_id']);
+
+        try {
+            $res = $this->onboarding->triggerOnboardingForInvoice($invoice);
+            $summary = "Onboarding ejecutado ({$res['track']}): CRM=" . ($res['crm']['status'] ?? 'n/a')
+                . ', Review=' . ($res['review']['status'] ?? 'n/a')
+                . ', TaskView=' . ($res['taskview']['status'] ?? 'n/a');
+            return redirect()
+                ->route('mikel.dashboard', ['tab' => 'ops'])
+                ->with('mm_success', $summary);
+        } catch (\Throwable $e) {
+            return redirect()
+                ->route('mikel.dashboard', ['tab' => 'ops'])
+                ->with('mm_error', 'Error ejecutando onboarding: ' . $e->getMessage());
+        }
+    }
+
+    public function projectCloseout(Request $request): RedirectResponse
+    {
+        if ($redirect = $this->authorizeConsoleAccess($request)) {
+            return $redirect;
+        }
+
+        $validated = $request->validate([
+            'client_name' => ['required', 'string', 'max:180'],
+            'contact_name' => ['nullable', 'string', 'max:140'],
+            'contact_email' => ['nullable', 'email'],
+            'project_title' => ['required', 'string', 'max:200'],
+            'case_study_problem' => ['nullable', 'string'],
+            'case_study_solution' => ['nullable', 'string'],
+            'case_study_results' => ['nullable', 'string'],
+            'outcome' => ['required', 'in:closed,renew,upsell'],
+            'renewal_amount' => ['nullable', 'numeric', 'min:0'],
+        ]);
+        $validated['send_client_email'] = $request->boolean('send_client_email', false);
+
+        try {
+            $res = $this->onboarding->triggerProjectCloseout($validated);
+            $extra = !empty($res['emailed_client']) ? ' + email Exit Interview enviado' : '';
+            return redirect()
+                ->route('mikel.dashboard', ['tab' => 'ops'])
+                ->with('mm_success', "Cierre de proyecto & Case Study guardado en TwentyCRM{$extra}.");
+        } catch (\Throwable $e) {
+            return redirect()
+                ->route('mikel.dashboard', ['tab' => 'ops'])
+                ->with('mm_error', 'Error registrando cierre de proyecto: ' . $e->getMessage());
+        }
     }
 
     public function seedCatalog(Request $request): RedirectResponse

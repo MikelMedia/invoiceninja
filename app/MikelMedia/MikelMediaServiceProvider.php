@@ -6,8 +6,9 @@ use App\Events\Payment\PaymentWasCreated;
 use App\MikelMedia\Console\Commands\CheckRetainersCommand;
 use App\MikelMedia\Console\Commands\SeedServicesCommand;
 use App\MikelMedia\Console\Commands\SyncPaymentPlansCommand;
-use App\MikelMedia\Services\TelegramNotifierService;
+use App\MikelMedia\Services\ClientOnboardingService;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\ServiceProvider;
 
 class MikelMediaServiceProvider extends ServiceProvider
@@ -22,22 +23,14 @@ class MikelMediaServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(base_path('routes/mikel_media.php'));
 
         Event::listen(PaymentWasCreated::class, function (PaymentWasCreated $event): void {
-            $notifier = app(TelegramNotifierService::class);
-            if (!$notifier->isConfigured()) {
-                return;
+            try {
+                app(ClientOnboardingService::class)->handlePaymentCreated($event->payment);
+            } catch (\Throwable $e) {
+                Log::warning('[MikelMedia PaymentWasCreated] Onboarding/CRM listener failed cleanly', [
+                    'payment_id' => $event->payment->id ?? null,
+                    'error' => $e->getMessage(),
+                ]);
             }
-            $payment = $event->payment;
-            $clientName = TelegramNotifierService::esc((string) ($payment->client?->name ?: 'Cliente'));
-            $amount = number_format((float) $payment->amount, 2);
-            $invNums = $payment->invoices()->pluck('number')->filter()->implode(', ');
-            $invLine = $invNums !== '' ? "\n<b>Factura:</b> <code>" . TelegramNotifierService::esc($invNums) . "</code>" : '';
-            $ref = trim((string) ($payment->transaction_reference ?? ''));
-            $refLine = $ref !== '' ? "\n<b>Ref:</b> <code>" . TelegramNotifierService::esc($ref) . "</code>" : '';
-
-            $notifier->send(
-                "💰 <b>¡PAGO RECIBIDO!</b>\n<b>Cliente:</b> {$clientName}\n<b>Monto:</b> \${$amount} USD{$invLine}{$refLine}",
-                [['text' => '💳 Ver en Invoice Ninja', 'url' => url('/payments')]]
-            );
         });
 
         if ($this->app->runningInConsole()) {

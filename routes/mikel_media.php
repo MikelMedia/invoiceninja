@@ -21,6 +21,8 @@ Route::prefix('api/v1/mikel')->middleware('api')->group(function () {
     Route::post('/split-bills', [MikelApiController::class, 'createSplitBill']);
     Route::get('/retainers', [MikelApiController::class, 'listRetainers']);
     Route::post('/retainers', [MikelApiController::class, 'upsertRetainer']);
+    Route::post('/onboarding/trigger', [MikelApiController::class, 'triggerOnboarding']);
+    Route::post('/projects/closeout', [MikelApiController::class, 'projectCloseout']);
 });
 
 // Mikel Media Cyberpunk Control Center UI
@@ -38,4 +40,6 @@ Route::prefix('mikel')->middleware('web')->name('mikel.')->group(function () {
     Route::post('/payment-plans/installments/{installment}/pay', [MikelControlCenterController::class, 'payInstallment'])->name('plans.pay');
     Route::post('/split-bills', [MikelControlCenterController::class, 'storeSplitBill'])->name('splits.store');
     Route::post('/retainers', [MikelControlCenterController::class, 'upsertRetainer'])->name('retainers.upsert');
+    Route::post('/onboarding/trigger', [MikelControlCenterController::class, 'triggerOnboarding'])->name('onboarding.trigger');
+    Route::post('/projects/closeout', [MikelControlCenterController::class, 'projectCloseout'])->name('projects.closeout');
 });

@@ -9,6 +9,7 @@ use App\MikelMedia\Models\PaymentPlanInstallment;
 use App\MikelMedia\Models\SplitBill;
 use App\MikelMedia\Services\AiProposalEngineService;
 use App\MikelMedia\Services\ApprovalWorkflowService;
+use App\MikelMedia\Services\ClientOnboardingService;
 use App\MikelMedia\Services\PaymentPlanService;
 use App\MikelMedia\Services\PitchSealBridgeService;
 use App\MikelMedia\Services\RetainerMonitorService;
@@ -31,6 +32,7 @@ class MikelApiController extends Controller
         private readonly RetainerMonitorService $retainers,
         private readonly TwentyCrmBridgeService $twentyBridge,
         private readonly PitchSealBridgeService $pitchSeal,
+        private readonly ClientOnboardingService $onboarding,
     ) {
     }
 
@@ -396,6 +398,55 @@ class MikelApiController extends Controller
         );
 
         return response()->json(['data' => $alert]);
+    }
+
+    public function triggerOnboarding(Request $request): JsonResponse
+    {
+        [$company] = $this->resolveCompanyContext($request, allowWebhookSecret: true);
+        if (!$company) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
+
+        $validated = $request->validate([
+            'invoice_id' => ['required', 'integer'],
+            'paid_amount' => ['nullable', 'numeric', 'min:0'],
+        ]);
+
+        $invoice = Invoice::withoutGlobalScopes()
+            ->where('company_id', $company->id)
+            ->findOrFail($validated['invoice_id']);
+
+        $result = $this->onboarding->triggerOnboardingForInvoice(
+            $invoice,
+            isset($validated['paid_amount']) ? (float) $validated['paid_amount'] : null
+        );
+
+        return response()->json($result, 200);
+    }
+
+    public function projectCloseout(Request $request): JsonResponse
+    {
+        [$company] = $this->resolveCompanyContext($request, allowWebhookSecret: true);
+        if (!$company) {
+            return response()->json(['error' => 'Unauthorized'], 401);
+        }
+
+        $validated = $request->validate([
+            'client_name' => ['required', 'string', 'max:180'],
+            'contact_name' => ['nullable', 'string', 'max:140'],
+            'contact_email' => ['nullable', 'email'],
+            'project_title' => ['required', 'string', 'max:200'],
+            'case_study_problem' => ['nullable', 'string'],
+            'case_study_solution' => ['nullable', 'string'],
+            'case_study_results' => ['nullable', 'string'],
+            'outcome' => ['nullable', 'in:closed,renew,upsell'],
+            'renewal_amount' => ['nullable', 'numeric', 'min:0'],
+            'send_client_email' => ['nullable', 'boolean'],
+        ]);
+
+        $result = $this->onboarding->triggerProjectCloseout($validated);
+
+        return response()->json($result, 200);
     }
 
     /**

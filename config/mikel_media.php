@@ -21,6 +21,31 @@ return [
         'calcom_secret' => (string) env('MIKEL_CALCOM_WEBHOOK_SECRET', ''),
     ],
 
+    'taskview' => [
+        'api_url' => rtrim((string) env('MIKEL_TASKVIEW_API_URL', 'http://host.docker.internal:1725'), '/'),
+        'api_key' => (string) env('MIKEL_TASKVIEW_API_KEY', ''),
+        'cf_access_client_id' => (string) env('MIKEL_TASKVIEW_CF_ACCESS_CLIENT_ID', ''),
+        'cf_access_client_secret' => (string) env('MIKEL_TASKVIEW_CF_ACCESS_CLIENT_SECRET', ''),
+    ],
+
+    'review' => [
+        'hook_url' => (string) env('MIKEL_REVIEW_HOOK_URL', 'https://review.mikel.media/api/hooks/cliente'),
+        'public_url' => rtrim((string) env('MIKEL_REVIEW_PUBLIC_URL', 'https://review.mikel.media'), '/'),
+        'hook_secret' => (string) env('MIKEL_REVIEW_HOOK_SECRET', ''),
+    ],
+
+    'onboarding' => [
+        'enabled' => (bool) env('MIKEL_ONBOARDING_ENABLED', true),
+        'auto_send_welcome' => (bool) env('MIKEL_ONBOARDING_AUTO_EMAIL', true),
+        'kickoff_url' => (string) env('MIKEL_CALCOM_KICKOFF_URL', env('MIKEL_CALCOM_BOOKING_URL', 'https://cal.com/mikelmartinez')),
+        'exit_interview_url' => (string) env('MIKEL_CALCOM_EXIT_URL', env('MIKEL_CALCOM_BOOKING_URL', 'https://cal.com/mikelmartinez')),
+        'google_review_url' => (string) env('MIKEL_GOOGLE_REVIEW_URL', ''),
+        // Product categories that require the client to be onboarded into review.mikel.media
+        'review_categories' => ['redes_sociales', 'mercadeo', 'contenido', 'plan_2027', 'fotografia'],
+        // Product categories that require a milestone project board in TaskView
+        'project_categories' => ['web', 'soluciones', 'consultoria', 'talleres'],
+    ],
+
     'pitchseal' => [
         'api_url' => rtrim((string) env('MIKEL_PITCHSEAL_API_URL', 'http://pitchseal:8080'), '/'),
         'public_url' => rtrim((string) env('MIKEL_PITCHSEAL_PUBLIC_URL', 'https://proposals.mikel.media'), '/'),

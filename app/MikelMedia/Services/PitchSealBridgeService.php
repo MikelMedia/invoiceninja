@@ -256,15 +256,27 @@ class PitchSealBridgeService
             }
         }
 
-        // Log activity note in TwentyCRM if configured
+        // Log activity note & move Opportunity -> PROPOSAL in TwentyCRM if configured
         if ($this->twentyBridge->isConfigured() && $clientEmail !== '') {
             try {
-                $person = $this->twentyBridge->findOrCreatePerson($clientEmail, $clientName);
+                $person = $this->twentyBridge->findOrCreatePerson($clientEmail, $clientName, $clientName);
+                $opp = $this->twentyBridge->upsertOpportunity(
+                    name: $clientName,
+                    stage: 'PROPOSAL',
+                    companyId: $person['companyId'] ?? null,
+                    personId: $person['id'] ?? null,
+                    amountUsd: (float) ($entity->amount ?? 0),
+                    servicios: null,
+                    proximoPaso: "Seguimiento propuesta PitchSeal ({$slug})",
+                    proximoPasoFecha: now()->addDays(3)->format('Y-m-d'),
+                    allowStageDowngrade: false
+                );
                 $this->twentyBridge->createNoteForTargets(
                     "🚀 Propuesta publicada en PitchSeal — {$clientName}",
                     "Propuesta interactiva lista para el cliente:\n- **Enlace:** {$publicUrl}\n- **PitchSeal ID:** `{$pitchsealId}`\n- **Cotización Invoice Ninja:** `{$entity->number}`",
                     $person['id'] ?? null,
-                    $person['companyId'] ?? null
+                    $person['companyId'] ?? null,
+                    $opp['id'] ?? null
                 );
             } catch (\Throwable $e) {
                 Log::warning('[MikelMedia PitchSeal] Failed to log TwentyCRM note on publish', ['error' => $e->getMessage()]);
@@ -497,18 +509,31 @@ HTML;
             }
         }
 
-        // Log signed proposal + certificate + invoice into TwentyCRM
+        // Log signed proposal + certificate + invoice into TwentyCRM & update Opportunity amount/next step
         $twentyNoteId = null;
         if ($this->twentyBridge->isConfigured()) {
             try {
                 $person = $clientEmail !== ''
                     ? $this->twentyBridge->findOrCreatePerson($clientEmail, $signerName, $clientName)
                     : null;
+                $companyId = $person['companyId'] ?? $this->twentyBridge->findOrCreateCompany($clientName);
+                $opp = $this->twentyBridge->upsertOpportunity(
+                    name: $clientName,
+                    stage: 'PROPOSAL',
+                    companyId: $companyId,
+                    personId: $person['id'] ?? null,
+                    amountUsd: $grandTotal,
+                    servicios: null,
+                    proximoPaso: "Propuesta firmada · Pendiente pago depósito ({$invoice->number})",
+                    proximoPasoFecha: now()->addDays(2)->format('Y-m-d'),
+                    allowStageDowngrade: false
+                );
                 $note = $this->twentyBridge->createNoteForTargets(
                     "✅ Propuesta Firmada — {$clientName} (\${$grandTotal})",
                     "### Propuesta Firmada Electrónicamente (PitchSeal)\n- **Firmante:** {$signerName}" . ($clientEmail !== '' ? " ({$clientEmail})" : '') . "\n- **Total final firmado:** \$" . number_format($grandTotal, 2) . " USD\n- **Factura Invoice Ninja:** `{$invoice->number}`" . ($planTemplate ? " (Plan `{$planTemplate}`)" : '') . "\n- **Certificado SHA-256:** `{$certificateId}`\n- **Hash:** `{$contentSha256}`\n- **Propuesta:** {$publicUrl}",
                     $person['id'] ?? null,
-                    $person['companyId'] ?? null
+                    $companyId,
+                    $opp['id'] ?? null
                 );
                 $twentyNoteId = $note['id'] ?? null;
             } catch (\Throwable $e) {
