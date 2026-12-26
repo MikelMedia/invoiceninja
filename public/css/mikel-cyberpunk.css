@@ -89,24 +89,80 @@ body.mm-cyberpunk h4 {
 }
 
 body.mm-cyberpunk .text-gray-900,
-body.mm-cyberpunk .text-gray-800 { color: var(--mm-text) !important; }
+body.mm-cyberpunk .text-gray-800,
+body.mm-cyberpunk .text-black,
+body.mm-cyberpunk .text-slate-900,
+body.mm-cyberpunk .text-slate-800,
+body.mm-cyberpunk .text-\[\#212529\],
+body.mm-cyberpunk [class*="text-[#212529]"],
+body.mm-cyberpunk [class*="text-[#111"] { color: var(--mm-text) !important; }
+
 body.mm-cyberpunk .text-gray-700,
-body.mm-cyberpunk .text-gray-600 { color: var(--mm-text-muted) !important; }
+body.mm-cyberpunk .text-gray-600,
+body.mm-cyberpunk .text-slate-700,
+body.mm-cyberpunk .text-slate-600,
+body.mm-cyberpunk .text-light-grey-text,
+body.mm-cyberpunk .text-\[\#6C727F\],
+body.mm-cyberpunk [class*="text-[#6C727F]"] { color: var(--mm-text-muted) !important; }
+
 body.mm-cyberpunk .text-gray-500,
-body.mm-cyberpunk .text-gray-400 { color: var(--mm-text-dim) !important; }
-body.mm-cyberpunk .bg-white { background-color: var(--mm-navy-card) !important; color: var(--mm-text); }
+body.mm-cyberpunk .text-gray-400,
+body.mm-cyberpunk .text-slate-500 { color: var(--mm-text-dim) !important; }
+
+body.mm-cyberpunk .bg-white { background-color: var(--mm-navy-card) !important; color: var(--mm-text) !important; }
 body.mm-cyberpunk .bg-gray-50,
 body.mm-cyberpunk .bg-gray-100 { background-color: var(--mm-navy-deep) !important; }
 body.mm-cyberpunk .bg-gray-200 { background-color: var(--mm-navy-elevated) !important; }
+body.mm-cyberpunk .bg-blue-light {
+  background-color: rgba(78, 191, 191, 0.14) !important;
+  border: 1px solid rgba(78, 191, 191, 0.28) !important;
+  border-radius: 10px !important;
+}
+
 body.mm-cyberpunk .border-gray-100,
 body.mm-cyberpunk .border-gray-200,
 body.mm-cyberpunk .border-gray-300,
+body.mm-cyberpunk .border-\[\#E5E7EB\],
+body.mm-cyberpunk [class*="border-[#E5E7EB]"],
 body.mm-cyberpunk .divide-gray-200 > :not([hidden]) ~ :not([hidden]) { border-color: var(--mm-border) !important; }
 
-body.mm-cyberpunk .rounded,
+body.mm-cyberpunk .rounded { border-radius: 6px !important; }
 body.mm-cyberpunk .rounded-md,
 body.mm-cyberpunk .rounded-lg,
-body.mm-cyberpunk .rounded-xl { border-radius: 2px !important; }
+body.mm-cyberpunk .rounded-xl { border-radius: 10px !important; }
+
+/* Client Portal KPI numbers & sidebar logo polish */
+body.mm-cyberpunk [data-portal-target="logo"],
+body.mm-cyberpunk .sidebar_logo_override {
+  max-height: 36px !important;
+  width: auto !important;
+  object-fit: contain !important;
+}
+
+body.mm-cyberpunk [data-portal-target="content"] .bg-white {
+  background: rgba(15, 28, 46, 0.88) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28) !important;
+}
+
+body.mm-cyberpunk [data-portal-target="content"] a.underline {
+  color: var(--mm-teal-bright) !important;
+}
+
+body.mm-cyberpunk [data-portal-target="content"] p.text-2xl {
+  color: #ffffff !important;
+  font-family: var(--mm-font-heading) !important;
+  font-variant-numeric: tabular-nums !important;
+  letter-spacing: -0.02em;
+}
+
+body.mm-cyberpunk [data-portal-target="sidebar"] svg.text-gray-900 {
+  color: var(--mm-text-dim) !important;
+  opacity: 0.7;
+}
+body.mm-cyberpunk [data-portal-target="sidebar"] svg.text-gray-900:hover {
+  color: var(--mm-teal-bright) !important;
+  opacity: 1;
+}
 
 body.mm-cyberpunk [data-portal-target="shell"] { background-color: transparent !important; }
 body.mm-cyberpunk [data-portal-target="sidebar"] > div:first-child,
